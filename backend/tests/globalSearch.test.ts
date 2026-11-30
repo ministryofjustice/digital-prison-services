@@ -1,8 +1,19 @@
+import { permissionsApiMock } from './mocks/permissionsApiMock'
 import globalSearchController from '../controllers/globalSearch'
+import config from '../config'
+
+let wasHighProfilePrisonersEnabled: boolean
+beforeAll(() => {
+  wasHighProfilePrisonersEnabled = config.app.highProfilePrisonersEnabled
+})
+afterEach(() => {
+  config.app.highProfilePrisonersEnabled = wasHighProfilePrisonersEnabled
+})
 
 describe('Global search', () => {
   const offenderSearchApi = {}
   const oauthApi = {}
+  const permissionsApi = permissionsApiMock()
   const paginationService = {}
   const telemetry = {}
 
@@ -50,8 +61,19 @@ describe('Global search', () => {
     // @ts-expect-error ts-migrate(2339) FIXME: Property 'trackEvent' does not exist on type '{}'.
     telemetry.trackEvent = jest.fn().mockResolvedValue([])
 
-    // @ts-expect-error ts-migrate(2345) FIXME: Argument of type '{ paginationService: {}; offende... Remove this comment to see the full error message
-    controller = globalSearchController({ paginationService, offenderSearchApi, oauthApi, telemetry, logError })
+    controller = globalSearchController({
+      paginationService,
+      offenderSearchApi,
+      permissionsApi,
+      oauthApi,
+      telemetry,
+      // @ts-expect-error ts-migrate(2345) FIXME: Argument of type '{ paginationService: {}; offende... Remove this comment to see the full error message
+      logError,
+    })
+  })
+
+  afterEach(() => {
+    jest.resetAllMocks()
   })
 
   describe('indexPage', () => {
@@ -90,6 +112,7 @@ describe('Global search', () => {
 
         // @ts-expect-error ts-migrate(2339) FIXME: Property 'globalSearch' does not exist on type '{}... Remove this comment to see the full error message
         expect(offenderSearchApi.globalSearch).not.toHaveBeenCalled()
+        expect(permissionsApi.checkHighProfilePrisonerStatuses).not.toHaveBeenCalled()
       })
 
       it('should still render the correct template', async () => {
@@ -430,6 +453,18 @@ describe('Global search', () => {
         })
       })
 
+      it('should not call permissions api by default', async () => {
+        req.query = {
+          searchText: 'Smith Ben',
+          locationFilter: 'ALL',
+          genderFilter: 'ALL',
+        }
+
+        await controller.resultsPage(req, res)
+
+        expect(permissionsApi.checkHighProfilePrisonerStatuses).not.toHaveBeenCalled()
+      })
+
       describe('when there are non default filter values', () => {
         it('should let the template know the open the filters section', async () => {
           req.query = {
@@ -638,6 +673,39 @@ describe('Global search', () => {
                 }),
               ],
             })
+          )
+        })
+      })
+
+      describe('when checking high-profile prisoners is enabled', () => {
+        beforeEach(() => {
+          config.app.highProfilePrisonersEnabled = true
+        })
+
+        it('should hide their location', async () => {
+          req.query = {
+            searchText: 'Smith Ben',
+            locationFilter: 'ALL',
+            genderFilter: 'ALL',
+          }
+          permissionsApi.checkHighProfilePrisonerStatuses.mockResolvedValue(new Set(['A1234AA', 'A1234AD']))
+
+          await controller.resultsPage(req, res)
+
+          expect(permissionsApi.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(expect.anything(), [
+            'A1234AC',
+            'A1234AA',
+            'A1234AD',
+          ])
+          expect(res.render).toHaveBeenCalledWith(
+            'globalSearch/globalSearchResults.njk',
+            expect.objectContaining({
+              results: [
+                expect.objectContaining({ latestLocation: 'Leeds HMP' }),
+                expect.objectContaining({ latestLocation: 'Restricted' }),
+                expect.objectContaining({ latestLocation: 'Restricted' }),
+              ],
+            }),
           )
         })
       })

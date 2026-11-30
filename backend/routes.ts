@@ -118,6 +118,7 @@ const setup = ({
   whereaboutsMaintenanceMode,
   getClientCredentialsTokens,
   nomisMapping,
+  permissionsApi,
 }) => {
   const videoLinkBookingService = videoLinkBookingServiceFactory({
     whereaboutsApi,
@@ -354,7 +355,7 @@ const setup = ({
     }),
   )
 
-  router.use('/global-search', globalSearchRouter({ offenderSearchApi, oauthApi, logError }))
+  router.use('/global-search', globalSearchRouter({ offenderSearchApi, permissionsApi, oauthApi, logError }))
 
   router.get('/back-to-start', backToStart())
 

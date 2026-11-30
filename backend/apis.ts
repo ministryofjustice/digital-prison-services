@@ -16,6 +16,7 @@ import { feComponentsApiFactory } from './api/feComponents'
 import { bookAVideoLinkApiFactory } from './api/bookAVideoLinkApi'
 import { nomisMappingClientFactory } from './api/nomisMappingClient'
 import { prisonerAlertsApiFactory } from './api/prisonerAlertsApi'
+import { permissionsApiFactory } from './api/permissionsApi'
 
 export const prisonApi = prisonApiFactory(
   clientFactory({
@@ -118,6 +119,13 @@ export const feComponentsApi = feComponentsApiFactory(
   }),
 )
 
+export const permissionsApi = permissionsApiFactory(
+  clientFactory({
+    baseUrl: config.apis.permissions.url,
+    timeout: config.apis.permissions.timeoutSeconds * 1000,
+  }),
+)
+
 export default {
   prisonApi,
   whereaboutsApi,
@@ -134,4 +142,5 @@ export default {
   curiousApi,
   feComponentsApi,
   nomisMapping,
+  permissionsApi,
 }

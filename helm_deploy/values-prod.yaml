@@ -81,6 +81,7 @@ generic-service:
     ALERTS_API_URL: "https://alerts-api.hmpps.service.justice.gov.uk"
     CHANGE_CASELOAD_REDIRECT_ENABLED_PRISONS: "TODO"
     PERMISSIONS_API_URL: https://permissions-api.hmpps.service.justice.gov.uk
+    HIGH_PROFILE_PRISONERS_ENABLED: "false"
 
   allowlist:
     palo-alto-prisma-corporate: 128.77.75.64/26

@@ -2,7 +2,8 @@ import moment from 'moment'
 import log from '../log'
 import { isPrisonerIdentifier, putLastNameFirst } from '../utils'
 import dobValidation from '../shared/dobValidation'
-import config, { app } from '../config'
+import { app } from '../config'
+import type { PermissionsApi } from '../api/permissionsApi'
 
 const trackEvent = (telemetry, prisonerResults, searchText, filters, username, activeCaseLoad) => {
   if (telemetry) {
@@ -24,7 +25,7 @@ const trackEvent = (telemetry, prisonerResults, searchText, filters, username, a
   }
 }
 
-export default ({ paginationService, offenderSearchApi, oauthApi, telemetry }) => {
+export default ({ paginationService, offenderSearchApi, oauthApi, permissionsApi, telemetry }) => {
   const { licencesUrl } = app
 
   const searchByOffender = (context, offenderNo, gender, location, dateOfBirth, pageLimit) =>
@@ -117,8 +118,19 @@ export default ({ paginationService, offenderSearchApi, oauthApi, telemetry }) =
     const isLicencesVaryUser = userRoles.includes('LICENCE_VARY')
     const userCanViewInactive = userRoles.includes('INACTIVE_BOOKINGS')
 
+    let highProfilePrisonerNumberSet = new Set<string>()
+    const isHighProfilePrisonerInPrison = ({ offenderNo: prisonerNumber, latestLocationId: prisonId }) =>
+      highProfilePrisonerNumberSet.has(prisonerNumber) && prisonId && prisonId !== 'TRN' && prisonId !== 'OUT'
+
     if (prisonerResults?.length > 0) {
       trackEvent(telemetry, prisonerResults, searchText, filters, username, activeCaseLoad)
+
+      if (app.highProfilePrisonersEnabled) {
+        highProfilePrisonerNumberSet = await (permissionsApi as PermissionsApi).checkHighProfilePrisonerStatuses(
+          context,
+          prisonerResults.map(({ offenderNo: prisonerNumber }) => prisonerNumber),
+        )
+      }
     }
 
     return res.render('globalSearch/globalSearchResults.njk', {
@@ -139,9 +151,10 @@ export default ({ paginationService, offenderSearchApi, oauthApi, telemetry }) =
       referrer,
       results: prisonerResults.map((prisoner) => ({
         ...prisoner,
+        latestLocation: isHighProfilePrisonerInPrison(prisoner) ? 'Restricted' : prisoner.latestLocation,
         showUpdateLicenceLink:
           isLicencesUser && (prisoner.currentlyInPrison === 'Y' || isLicencesVaryUser) && prisonerBooked(prisoner),
-        prisonerProfileUrl: `${config.app.prisonerProfileRedirect.url}/prisoner/${prisoner.offenderNo}`,
+        prisonerProfileUrl: `${app.prisonerProfileRedirect.url}/prisoner/${prisoner.offenderNo}`,
         showProfileLink:
           (activeCaseLoad &&
             ((userCanViewInactive && prisoner.currentlyInPrison === 'N') || prisoner.currentlyInPrison === 'Y') &&

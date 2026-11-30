@@ -10,6 +10,7 @@ export type PrisonerSearchResult = {
   prisonerNumber: string
   cellLocation: string
   status: string
+  prisonId?: string
   alerts: Array<BasicAlert>
   category: string
   currentIncentive?: {
