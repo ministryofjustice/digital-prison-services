@@ -34,6 +34,7 @@ const {
   stubChangeCaseloadPage,
 } = require('./integration-tests/mockApis/dpsHomepage')
 const manageUsersApi = require('./integration-tests/mockApis/manageUsersApi')
+const permissionsApi = require('./integration-tests/mockApis/permissionsApi')
 const { ServiceType } = require('./backend/api/locationsInsidePrisonApi')
 
 const extractOffenderNumbers = (activityList) => {
@@ -81,6 +82,7 @@ module.exports = defineConfig({
             offenderSearch.stubHealth(),
             nomisMapping.stubHealth(),
             bookAVideoLinkApi.stubHealth(),
+            permissionsApi.stubPermissionsApiHealth(),
           ]),
         getSignInUrl: auth.getSignInUrl,
         stubSignInNoCaseload: ({ username = 'ITAG_USER', roles = [] }) =>
@@ -512,6 +514,7 @@ module.exports = defineConfig({
         stubNomisLocationMapping: nomisMapping.stubNomisLocationMapping,
         matchAppointmentToVideoLinkBooking: bookAVideoLinkApi.matchAppointmentToVideoLinkBooking,
         stubGetPrisonVideoLinkSchedule: bookAVideoLinkApi.stubGetPrisonVideoLinkSchedule,
+        ...permissionsApi,
       })
     },
 

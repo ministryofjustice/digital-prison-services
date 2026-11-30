@@ -10,6 +10,7 @@ context('Global search (no caseload)', () => {
 
   beforeEach(() => {
     cy.task('resetAndStubTokenVerification')
+    cy.task('stubCheckHighProfilePrisoners')
     cy.task('stubSignInNoCaseload', {})
     cy.task('stubOffenderImage')
   })
@@ -157,6 +158,25 @@ context('Global search (no caseload)', () => {
     })
   })
 
+  it('should not show location of high-profile prisoners since user is probation user', () => {
+    cy.task('stubGlobalSearch')
+    cy.task('stubCheckHighProfilePrisoners', {
+      prisonerNumbersToCheck: ['A1234AC', 'A1234AA'],
+      highProfilePrisoners: ['A1234AA'],
+    })
+    cy.visit('/global-search/results?searchText=quimby')
+    const globalSearchPage = GlobalSearchPage.verifyOnResultsPage()
+    globalSearchPage.resultsTable().then($table => {
+      cy.get($table)
+        .find('tbody tr')
+        .then($tableRows => {
+          const locations = $tableRows.map((_, row) => row.querySelector('td:nth-child(5)').textContent)
+            .toArray()
+          expect(locations).to.deep.equal(['Leeds HMP', 'Restricted'])
+        })
+    })
+  })
+
   it('should be able to navigate pages of results', () => {
     cy.task('stubGlobalSearchMultiplePages')
     cy.task('stubOffenderMovements')
@@ -248,7 +268,6 @@ context('When user has a caseload', () => {
       currentlyActive: true,
     },
   ]
-  before(() => {})
 
   beforeEach(() => {
     cy.clearCookies()
