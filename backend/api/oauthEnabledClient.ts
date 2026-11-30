@@ -23,10 +23,10 @@ type OauthApiClientOptions = {
   timeout?: number
 }
 
-type ClientResponse<T = any> = {
+interface ClientResponse<T = any> extends superagent.Response {
   body: T
   req: ClientRequest
-} & superagent.Response
+}
 
 export interface ClientContext {
   // eslint-disable-next-line camelcase

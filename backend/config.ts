@@ -234,6 +234,10 @@ export const apis = {
   changeSomeonesCell: {
     ui_url: process.env.CHANGE_SOMEONES_CELL_URL || 'http://localhost:3002',
   },
+  permissions: {
+    url: process.env.PERMISSIONS_API_URL || 'http://localhost:8086',
+    timeoutSeconds: toNumber(process.env.PERMISSIONS_API_TIMEOUT_SECONDS) || 5,
+  },
 }
 
 export const phaseName = process.env.SYSTEM_PHASE
