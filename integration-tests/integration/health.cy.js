@@ -20,6 +20,7 @@ context('Health page reports health correctly', () => {
         locationsInsidePrisonApi: 'UP',
         nomisMapping: 'UP',
         bookAVideoLinkApi: 'UP',
+        permissions: 'UP',
       })
     })
   })
@@ -44,6 +45,7 @@ context('Health page reports health correctly', () => {
         locationsInsidePrisonApi: 'UP',
         nomisMapping: 'UP',
         bookAVideoLinkApi: 'UP',
+        permissions: 'UP',
       })
     })
   })

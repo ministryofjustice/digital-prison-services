@@ -44,7 +44,8 @@ export default function healthcheckFactory(
   offenderSearchUrl,
   bookAVideoLinkUrl,
   locationsInsidePrisonApiUrl,
-  nomisMappingUrl
+  nomisMappingUrl,
+  permissionsUrl,
 ) {
   const checks = [
     service('auth', authUrl),
@@ -57,6 +58,7 @@ export default function healthcheckFactory(
     service('locationsInsidePrisonApi', locationsInsidePrisonApiUrl),
     service('nomisMapping', nomisMappingUrl),
     service('bookAVideoLinkApi', bookAVideoLinkUrl),
+    service('permissions', permissionsUrl),
   ]
 
   if (!config.app.whereaboutsMaintenanceMode) {

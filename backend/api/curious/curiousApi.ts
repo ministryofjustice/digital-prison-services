@@ -4,8 +4,6 @@ import {
   LearnerGoals,
   LearnerLatestAssessment,
   LearnerProfile,
-  LearnerEducation,
-  LearnerEmployabilitySkills,
   PageLearnerEducation,
   PageLearnerEmployabilitySkills,
   LearnerNeurodivergence,
@@ -34,7 +32,7 @@ export default class CuriousApi {
     size?: number
   ): Promise<PageLearnerEducation> {
     return this.client
-      .get<LearnerEducation>(
+      .get<PageLearnerEducation>(
         context,
         this.applyQuery(`/learnerEducation/${nomisId}`, {
           sort,
@@ -49,7 +47,7 @@ export default class CuriousApi {
 
   getLearnerLatestAssessments(context: ClientContext, nomisId: string): Promise<LearnerLatestAssessment[]> {
     return this.client
-      .get<LearnerProfile[]>(context, `/latestLearnerAssessments/${nomisId}`)
+      .get<LearnerLatestAssessment[]>(context, `/latestLearnerAssessments/${nomisId}`)
       .then((response) => response.body)
   }
 
@@ -59,7 +57,7 @@ export default class CuriousApi {
 
   getLearnerEmployabilitySkills(context: ClientContext, nomisId: string): Promise<PageLearnerEmployabilitySkills> {
     return this.client
-      .get<LearnerEmployabilitySkills>(context, `/learnerEmployabilitySkills/${nomisId}?size=10000`)
+      .get<PageLearnerEmployabilitySkills>(context, `/learnerEmployabilitySkills/${nomisId}?size=10000`)
       .then((response) => response.body)
   }
 

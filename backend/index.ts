@@ -117,6 +117,7 @@ app.use(
     curiousApi: apis.curiousApi,
     nomisMapping: apis.nomisMapping,
     whereaboutsMaintenanceMode: config.app.whereaboutsMaintenanceMode,
+    permissionsApi: apis.permissionsApi,
     getClientCredentialsTokens,
   }),
 )

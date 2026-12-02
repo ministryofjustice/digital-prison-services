@@ -1,5 +1,3 @@
-import changeCaseload from './controllers/changeCaseload'
-
 const toNumber = (value: string | undefined): number | undefined => {
   const result = parseInt(value, 10)
   return Number.isSafeInteger(result) && result
@@ -46,6 +44,7 @@ export const app = {
   bvlsDefaultCourtVideoUrl: process.env.BVLS_DEFAULT_COURT_VIDEO_URL || 'meet.video.justice.gov.uk',
   gitRef: process.env.GIT_REF || '',
   sunsetBannerEnabled: process.env.SUNSET_BANNER_ENABLED === 'true',
+  highProfilePrisonersEnabled: process.env.HIGH_PROFILE_PRISONERS_ENABLED === 'true',
 }
 
 export const analytics = {
@@ -233,6 +232,10 @@ export const apis = {
   },
   changeSomeonesCell: {
     ui_url: process.env.CHANGE_SOMEONES_CELL_URL || 'http://localhost:3002',
+  },
+  permissions: {
+    url: process.env.PERMISSIONS_API_URL || 'http://localhost:8086',
+    timeoutSeconds: toNumber(process.env.PERMISSIONS_API_TIMEOUT_SECONDS) || 5,
   },
 }
 
