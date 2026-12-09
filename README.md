@@ -32,6 +32,22 @@ docker run -p 3000:3000 -d \
      quay.io/hmpps/digital-prison-services:latest
 ```
 
+## Retired whereabouts pages
+
+The residential-location, activity-location, prisoners-unaccounted-for, all-appointments and
+attendance-statistics tiles have been removed from the whereabouts menu. Legacy GET URLs
+permanently redirect (301) for all caseloads, including during whereabouts maintenance:
+
+- Location selection, prisoners unaccounted for and activity results: `${ACTIVITIES_URL}/unlock-list`.
+- Attendance statistics (including reason/suspended details) and attendance changes: `${ACTIVITIES_URL}/`.
+- All appointments: `${APPOINTMENTS_URL}`.
+
+These existing environment variables select the dev, preprod or production Activities and
+Appointments service. Legacy query parameters are not forwarded. Permanent redirects can be
+cached by browsers, so reverting them may not immediately affect previous visitors.
+People due to leave and Video Link Daily Schedule are unchanged. Remaining whereabouts API
+consumers are not removed by these redirects.
+
 ## Cypress integration tests
 
 The `integration-tests` directory contains a set of Cypress integration tests for the `digital-prison-services` application.

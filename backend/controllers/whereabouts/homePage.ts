@@ -18,41 +18,6 @@ const isEnabled = (): boolean => true
 
 export const whereaboutsTasks: TaskType[] = [
   {
-    id: 'view-residential-location',
-    heading: 'View by residential location',
-    description: 'View all activities for people living in a residential location.',
-    href: '/manage-prisoner-whereabouts/select-residential-location',
-    enabled: isEnabled,
-  },
-  {
-    id: 'view-activity-location',
-    heading: 'View by activity or appointment location',
-    description: 'View all activities in an activity or appointment location.',
-    href: '/manage-prisoner-whereabouts/select-location',
-    enabled: isEnabled,
-  },
-  {
-    id: 'view-all-appointments',
-    heading: 'View all appointments',
-    description: 'View all appointments in your establishment.',
-    href: '/view-all-appointments',
-    enabled: isEnabled,
-  },
-  {
-    id: 'view-unaccounted-for',
-    heading: 'View prisoners unaccounted for',
-    description: 'View all prisoners not marked as attended or not attended.',
-    href: '/manage-prisoner-whereabouts/prisoners-unaccounted-for',
-    enabled: isEnabled,
-  },
-  {
-    id: 'view-attendance-statistics',
-    heading: 'View attendance reason statistics',
-    description: 'View a breakdown of attendance statistics.',
-    href: '/manage-prisoner-whereabouts/attendance-reason-statistics',
-    enabled: isEnabled,
-  },
-  {
     id: 'view-people-due-to-leave',
     heading: 'People due to leave',
     description: 'View people due to leave this establishment for court appearances, transfers or being released.',

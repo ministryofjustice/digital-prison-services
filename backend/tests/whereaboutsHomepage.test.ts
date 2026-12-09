@@ -48,6 +48,29 @@ describe('Homepage', () => {
     whereaboutsTasks.filter(({ id }) => !excluding.includes(id)).map(({ enabled, ...rest }) => rest)
 
   describe('Tasks', () => {
+    it('should show only the remaining standard tasks', () => {
+      return supertest(app)
+        .get('/')
+        .expect(200)
+        .expect(() => {
+          expect(res.render).toHaveBeenCalledWith(
+            'whereabouts/whereaboutsHomepage.njk',
+            expect.objectContaining({
+              tasks: [
+                expect.objectContaining({
+                  id: 'view-people-due-to-leave',
+                  href: '/manage-prisoner-whereabouts/scheduled-moves',
+                }),
+                expect.objectContaining({
+                  id: 'video-conferencing-schedule',
+                  href: config.app.videoConferenceScheduleUrl,
+                }),
+              ],
+            })
+          )
+        })
+    })
+
     it('should render template with correct non role specific tasks', () => {
       return supertest(app)
         .get('/')

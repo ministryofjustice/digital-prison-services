@@ -4,6 +4,27 @@ import config from './config'
 const router = express.Router()
 
 export default () => {
+  router.get(
+    [
+      '/manage-prisoner-whereabouts/select-residential-location',
+      '/manage-prisoner-whereabouts/prisoners-unaccounted-for',
+      '/manage-prisoner-whereabouts/select-location',
+      '/manage-prisoner-whereabouts/activity-results',
+    ],
+    (req, res) => res.redirect(301, `${config.apis.activities.url}/unlock-list`)
+  )
+
+  router.get(
+    [
+      '/manage-prisoner-whereabouts/attendance-reason-statistics',
+      '/manage-prisoner-whereabouts/attendance-reason-statistics/*',
+      '/attendance-changes',
+    ],
+    (req, res) => res.redirect(301, `${config.apis.activities.url}/`)
+  )
+
+  router.get('/view-all-appointments', (req, res) => res.redirect(301, config.apis.appointments.url))
+
   router.get('/add-bulk-appointments', (req, res) => res.redirect(301, '/bulk-appointments/need-to-upload-file'))
 
   router.get('/content/support', (req, res) => res.redirect(301, config.app.supportUrl))

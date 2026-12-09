@@ -3,6 +3,7 @@ import express from 'express'
 import nunjucksSetup from '../utils/nunjucksSetup'
 import routes from '../routes'
 import config from '../config'
+import setupRedirects from '../setupRedirects'
 
 jest.mock('../raiseAnalyticsEvent', () => jest.fn())
 
@@ -34,6 +35,7 @@ describe('Whereabouts maintenance mode flag is true', () => {
     next()
   })
 
+  app.use(setupRedirects())
   app.use(
     routes({
       prisonApi: '',
@@ -62,18 +64,11 @@ describe('Whereabouts maintenance mode flag is true', () => {
       })
   })
 
-  it('should display maintenance page when user navigates to /manage-prisoner-whereabouts/attendance-reason-statistics', () => {
+  it('should redirect retired statistics pages even when whereabouts is in maintenance mode', () => {
     return supertest(app)
       .get('/manage-prisoner-whereabouts/attendance-reason-statistics')
-      .expect(200)
-      .expect(() => {
-        expect(res.render).toHaveBeenCalledWith(
-          'maintenancePage.njk',
-          expect.objectContaining({
-            title: 'Prisoner whereabouts',
-          }),
-        )
-      })
+      .expect(301)
+      .expect('location', `${config.apis.activities.url}/`)
   })
 
   it('should display maintenance page when user navigates to /offenders/:offenderNo/add-appointment', () => {
