@@ -4,6 +4,7 @@ import { isPrisonerIdentifier, putLastNameFirst } from '../utils'
 import dobValidation from '../shared/dobValidation'
 import { app } from '../config'
 import type { PermissionsApi } from '../api/permissionsApi'
+import getContextWithClientTokenAndRoles from './prisonerProfile/prisonerProfileContext'
 
 const trackEvent = (telemetry, prisonerResults, searchText, filters, username, activeCaseLoad) => {
   if (telemetry) {
@@ -22,7 +23,7 @@ const trackEvent = (telemetry, prisonerResults, searchText, filters, username, a
   }
 }
 
-export default ({ paginationService, offenderSearchApi, oauthApi, permissionsApi, telemetry }) => {
+export default ({ paginationService, offenderSearchApi, oauthApi, systemOauthClient, permissionsApi, telemetry }) => {
   const { licencesUrl } = app
 
   const searchByOffender = (context, offenderNo, gender, location, dateOfBirth, pageLimit) =>
@@ -123,8 +124,9 @@ export default ({ paginationService, offenderSearchApi, oauthApi, permissionsApi
       trackEvent(telemetry, prisonerResults, searchText, filters, username, activeCaseLoad)
 
       if (app.highProfilePrisonersEnabled) {
+        const systemContext = await systemOauthClient.getClientCredentialsTokens(req.session.userDetails.username)
         highProfilePrisonerNumberSet = await (permissionsApi as PermissionsApi).checkHighProfilePrisonerStatuses(
-          context,
+          systemContext,
           prisonerResults.map(({ offenderNo: prisonerNumber }) => prisonerNumber),
         )
       }

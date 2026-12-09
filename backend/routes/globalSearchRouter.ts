@@ -6,11 +6,12 @@ import globalSearchRedirect from '../controllers/search/globalSearchRedirect'
 
 const router = express.Router()
 
-const controller = ({ offenderSearchApi, oauthApi, permissionsApi, logError }) => {
+const controller = ({ offenderSearchApi, oauthApi, systemOauthClient, permissionsApi, logError }) => {
   const { indexPage, resultsPage } = globalSearchController({
     paginationService,
     offenderSearchApi,
     oauthApi,
+    systemOauthClient,
     permissionsApi,
     telemetry,
     // @ts-expect-error ts-migrate(2345) FIXME: Argument of type '{ paginationService: { getPagina... Remove this comment to see the full error message
