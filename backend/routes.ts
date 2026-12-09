@@ -266,7 +266,7 @@ const setup = ({
     }),
   )
 
-  router.use('/global-search', globalSearchRouter({ offenderSearchApi, permissionsApi, oauthApi, logError }))
+  router.use('/global-search', globalSearchRouter({ offenderSearchApi, permissionsApi, oauthApi, systemOauthClient, logError }))
 
   router.get('/back-to-start', backToStart())
 

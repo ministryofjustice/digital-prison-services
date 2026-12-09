@@ -13,6 +13,9 @@ afterEach(() => {
 describe('Global search', () => {
   const offenderSearchApi = {}
   const oauthApi = {}
+  let systemOauthClient: jest.Mocked<{
+    getClientCredentialsTokens: (username: string) => Promise<{ access_token: string }>
+  }>
   const permissionsApi = permissionsApiMock()
   const paginationService = {}
   const telemetry = {}
@@ -55,6 +58,12 @@ describe('Global search', () => {
     // @ts-expect-error ts-migrate(2339) FIXME: Property 'userRoles' does not exist on type '{}'.
     oauthApi.userRoles = jest.fn().mockReturnValue([])
 
+    systemOauthClient = {
+      getClientCredentialsTokens: jest.fn().mockImplementation(() => {
+        throw new Error('expect not called')
+      }),
+    }
+
     // @ts-expect-error ts-migrate(2339) FIXME: Property 'getPagination' does not exist on type '{... Remove this comment to see the full error message
     paginationService.getPagination = jest.fn()
 
@@ -66,6 +75,7 @@ describe('Global search', () => {
       offenderSearchApi,
       permissionsApi,
       oauthApi,
+      systemOauthClient,
       telemetry,
       // @ts-expect-error ts-migrate(2345) FIXME: Argument of type '{ paginationService: {}; offende... Remove this comment to see the full error message
       logError,
@@ -680,6 +690,7 @@ describe('Global search', () => {
       describe('when checking high-profile prisoners is enabled', () => {
         beforeEach(() => {
           config.app.highProfilePrisonersEnabled = true
+          systemOauthClient.getClientCredentialsTokens.mockResolvedValue({ access_token: 'access-tok-132' })
         })
 
         it('should hide their location', async () => {
@@ -692,11 +703,10 @@ describe('Global search', () => {
 
           await controller.resultsPage(req, res)
 
-          expect(permissionsApi.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(expect.anything(), [
-            'A1234AC',
-            'A1234AA',
-            'A1234AD',
-          ])
+          expect(permissionsApi.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(
+            { access_token: 'access-tok-132' },
+            ['A1234AC', 'A1234AA', 'A1234AD'],
+          )
           expect(res.render).toHaveBeenCalledWith(
             'globalSearch/globalSearchResults.njk',
             expect.objectContaining({
