@@ -29,6 +29,7 @@ import setupApiRoutes from './setupApiRoutes'
 import setupReactRoutes from './setupReactRoutes'
 import phaseNameSetup from './phaseNameSetup'
 import currentUser from './middleware/currentUser'
+import addUserDataToTelemetry from './middleware/addUserDataToTelemetry'
 import returnUrl from './middleware/returnUrl'
 import pageNotFound from './setUpPageNotFound'
 import errorHandler from './middleware/errorHandler'
@@ -68,6 +69,7 @@ app.use(setupAuth({ oauthApi: apis.oauthApi, tokenVerificationApi: apis.tokenVer
 app.use(
   currentUser({ prisonApi: apis.prisonApi, hmppsManageUsersApi: apis.hmppsManageUsersApi, getClientCredentialsTokens }),
 )
+app.use(addUserDataToTelemetry())
 app.get(
   feComponentsRoutes,
   getFrontendComponents({

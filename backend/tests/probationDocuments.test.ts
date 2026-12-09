@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 import { probationDocumentsFactory } from '../controllers/probationDocuments'
 import { Conviction } from '../api/deliusIntegrationApi'
 

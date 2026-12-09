@@ -12,15 +12,12 @@ const trackEvent = (telemetry, prisonerResults, searchText, filters, username, a
       Object.entries(filters).filter((entry) => entry[1] && entry[1] !== 'ALL')
     )
 
-    telemetry.trackEvent({
-      name: `GlobalSearch`,
-      properties: {
-        offenderNos,
-        searchText,
-        filters: openFilterValues,
-        username,
-        caseLoadId: activeCaseLoad?.caseLoadId,
-      },
+    telemetry.trackEvent('GlobalSearch', {
+      offenderNos,
+      searchText,
+      filters: openFilterValues,
+      username,
+      caseLoadId: activeCaseLoad?.caseLoadId,
     })
   }
 }

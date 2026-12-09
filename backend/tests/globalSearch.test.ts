@@ -436,20 +436,17 @@ describe('Global search', () => {
         await controller.resultsPage(req, res)
 
         // @ts-expect-error ts-migrate(2339) FIXME: Property 'trackEvent' does not exist on type '{}'.
-        expect(telemetry.trackEvent).toHaveBeenCalledWith({
-          name: 'GlobalSearch',
-          properties: {
-            offenderNos: ['A1234AC', 'A1234AA', 'A1234AD'],
-            filters: {
-              dobDay: 7,
-              dobMonth: 4,
-              dobYear: 1958,
-              genderFilter: 'M',
-            },
-            searchText: 'Smith Ben',
-            username: 'user1',
-            caseLoadId: 'MDI',
+        expect(telemetry.trackEvent).toHaveBeenCalledWith('GlobalSearch', {
+          offenderNos: ['A1234AC', 'A1234AA', 'A1234AD'],
+          filters: {
+            dobDay: 7,
+            dobMonth: 4,
+            dobYear: 1958,
+            genderFilter: 'M',
           },
+          searchText: 'Smith Ben',
+          username: 'user1',
+          caseLoadId: 'MDI',
         })
       })
 
