@@ -38,7 +38,7 @@ The residential-location, activity-location, prisoners-unaccounted-for, all-appo
 attendance-statistics tiles have been removed from the whereabouts menu. Legacy GET URLs
 permanently redirect (301) for all caseloads, including during whereabouts maintenance:
 
-- Location selection, prisoners unaccounted for and activity results: `${ACTIVITIES_URL}/unlock-list`.
+- Location selection, housing block results, prisoners unaccounted for and activity results: `${ACTIVITIES_URL}/unlock-list`.
 - Attendance statistics (including reason/suspended details) and attendance changes: `${ACTIVITIES_URL}/`.
 - All appointments: `${APPOINTMENTS_URL}`.
 
