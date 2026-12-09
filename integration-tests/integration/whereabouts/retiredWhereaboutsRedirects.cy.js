@@ -16,7 +16,7 @@ context('Retired whereabouts pages', () => {
     it(`permanently redirects ${path}`, () => {
       cy.request({ url: path, followRedirect: false }).then(response => {
         expect(response.status).to.equal(301)
-        expect(response.redirectedToUrl).to.equal(destination)
+        expect(response.headers.location).to.equal(destination)
       })
     })
   })
