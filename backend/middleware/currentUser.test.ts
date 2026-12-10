@@ -76,6 +76,21 @@ describe('Current user', () => {
     })
   })
 
+  it('should stash user identifiers from the token into res.locals', async () => {
+    res.locals.access_token = jwt.sign(
+      { authorities: [], user_id: '12345', user_uuid: 'a1b2c3d4-0000-0000-0000-000000000000' },
+      'secret',
+    )
+
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+
+    await controller(req, res, () => {})
+
+    expect(res.locals.user).toEqual(
+      expect.objectContaining({ userId: '12345', userUuid: 'a1b2c3d4-0000-0000-0000-000000000000' }),
+    )
+  })
+
   it('ignore xhr requests', async () => {
     const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
     req.xhr = true

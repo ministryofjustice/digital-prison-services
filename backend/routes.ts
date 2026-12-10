@@ -260,13 +260,16 @@ const setup = ({
   )
 
   router.get(
-    ['/content', '/content/:path'],
+    '/content/:path?',
     contentController({
       contentfulService: contentfulServiceFactory({ contentfulClient, notificationCookie }, contentfulCache),
     }),
   )
 
-  router.use('/global-search', globalSearchRouter({ offenderSearchApi, permissionsApi, oauthApi, systemOauthClient, logError }))
+  router.use(
+    '/global-search',
+    globalSearchRouter({ offenderSearchApi, permissionsApi, oauthApi, systemOauthClient, logError }),
+  )
 
   router.get('/back-to-start', backToStart())
 
