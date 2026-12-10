@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 import { downloadProbationDocumentFactory } from '../controllers/downloadProbationDocument'
 import { deliusIntegrationApiFactory } from '../api/deliusIntegrationApi'
 
