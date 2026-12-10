@@ -1,7 +1,7 @@
 import express from 'express'
 import globalSearchController from '../controllers/globalSearch'
 import paginationService from '../services/paginationService'
-import telemetry from '../azure-appinsights'
+import telemetry from '../telemetry'
 import globalSearchRedirect from '../controllers/search/globalSearchRedirect'
 
 const router = express.Router()

@@ -1,4 +1,4 @@
-import telemetry from '../azure-appinsights'
+import telemetry from '../telemetry'
 import canAccessProbationDocuments from '../shared/probationDocumentsAccess'
 
 const ensureAllowedPageAccess = (userRoles: [{ roleCode: string }], caseloads: [{ caseLoadId }], agencyId: string) => {
@@ -8,12 +8,7 @@ const ensureAllowedPageAccess = (userRoles: [{ roleCode: string }], caseloads: [
 }
 
 export const trackEvent = (offenderNo, documentId, suffix, { username }) => {
-  if (telemetry) {
-    telemetry.trackEvent({
-      name: `DownloadProbationDocument${suffix}`,
-      properties: { username, documentId, offenderNo },
-    })
-  }
+  telemetry.trackEvent(`DownloadProbationDocument${suffix}`, { username, documentId, offenderNo })
 }
 
 export const downloadProbationDocumentFactory = (

@@ -2,7 +2,7 @@ import moment from 'moment'
 import { properCaseName, formatTimestampToDate } from '../utils'
 import { logError } from '../logError'
 
-import telemetry from '../azure-appinsights'
+import telemetry from '../telemetry'
 import canAccessProbationDocuments from '../shared/probationDocumentsAccess'
 
 const ensureAllowedPageAccess = (userRoles: [{ roleCode: string }], caseloads: [{ caseLoadId }], agencyId: string) => {
@@ -16,12 +16,7 @@ const offenderNotFoundInProbationMessage =
 const getOffenderUrl = (offenderNo) => `/prisoner/${offenderNo}`
 
 const trackEvent = (offenderNo, suffix, { username }) => {
-  if (telemetry) {
-    telemetry.trackEvent({
-      name: `ViewProbationDocument${suffix}`,
-      properties: { username, offenderNo },
-    })
-  }
+  telemetry.trackEvent(`ViewProbationDocument${suffix}`, { username, offenderNo })
 }
 
 export const probationDocumentsFactory = (
