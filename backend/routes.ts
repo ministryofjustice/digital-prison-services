@@ -3,9 +3,7 @@ import express from 'express'
 import { logError } from './logError'
 import { probationDocumentsFactory } from './controllers/probationDocuments'
 import { downloadProbationDocumentFactory } from './controllers/downloadProbationDocument'
-import { attendanceStatisticsFactory } from './controllers/attendance/attendanceStatistics'
 import contentController from './controllers/content'
-import selectResidentialLocationController from './controllers/selectResidentialLocation'
 import bulkAppointmentsAddDetailsRouter from './routes/appointments/bulkAppointmentsAddDetailsRouter'
 import bulkAppointmentsConfirmRouter from './routes/appointments/bulkAppointmentsConfirmRouter'
 import bulkAppointmentsInvalidNumbersRouter from './routes/appointments/bulkAppointmentsInvalidNumbersRouter'
@@ -15,18 +13,15 @@ import bulkAppointmentsUploadRouter from './routes/appointments/bulkAppointments
 import bulkAppointmentsClashesRouter from './routes/appointments/bulkAppointmentsClashesRouter'
 import changeCaseloadRouter from './routes/changeCaseloadRouter'
 import addAppointmentRouter from './routes/appointments/addAppointmentRouter'
-import viewAppointments from './controllers/appointments/viewAppointments'
 import confirmAppointmentRouter from './routes/appointments/confirmAppointmentRouter'
 import prisonerProfileRouter from './routes/prisonerProfileRouter'
 import retentionReasonsRouter from './routes/retentionReasonsRouter'
-import attendanceChangesRouter from './routes/attendanceChangesRouter'
 import covidRouter from './routes/covidRouter'
 import prisonerSearchRouter from './routes/prisonerSearchRouter'
 import establishmentRollRouter from './routes/establishmentRollRouter'
 import globalSearchRouter from './routes/globalSearchRouter'
 import createCaseNoteRouter from './routes/caseNoteCreationRouter'
 import deleteCaseNoteRouter from './routes/caseNoteDeletionRouter'
-import selectActivityLocation from './controllers/selectActivityLocation'
 import contentfulServiceFactory from './services/contentfulService'
 import notificationCookie from './services/notificationCookie'
 import notificationDismiss from './controllers/notificationDismiss'
@@ -52,22 +47,8 @@ import changeSomeonesCellHasMovedRouter from './routes/changeSomeonesCellHasMove
 
 const {
   app: { covidUnitsEnabled, prisonerProfileRedirect },
-  apis: { activities, appointments },
+  apis: { appointments },
 } = config
-
-const isActivitiesRolledOut = (req, res, next) => {
-  const { activeCaseLoadId } = req.session.userDetails
-  if (
-    activities.enabled_prisons.split(',').includes(activeCaseLoadId) &&
-    appointments.enabled_prisons.split(',').includes(activeCaseLoadId)
-  ) {
-    res.render('whereaboutsServiceDeactivated.njk', {
-      activeCaseLoadId,
-    })
-  } else {
-    next()
-  }
-}
 
 const isAppointmentsRolledOut = (req, res, next) => {
   const { activeCaseLoadId } = req.session.userDetails
@@ -153,46 +134,6 @@ const setup = ({
     router.use(
       '/manage-prisoner-whereabouts',
       whereaboutsRouter({ oauthApi, prisonApi, prisonerAlertsApi, offenderSearchApi, systemOauthClient }),
-    )
-    router.get(
-      '/manage-prisoner-whereabouts/attendance-reason-statistics',
-      isActivitiesRolledOut,
-      attendanceStatisticsFactory(oauthApi, hmppsManageUsersApi, prisonApi, whereaboutsApi).attendanceStatistics,
-    )
-    router.get(
-      '/manage-prisoner-whereabouts/attendance-reason-statistics/reason/:reason',
-      isActivitiesRolledOut,
-      attendanceStatisticsFactory(oauthApi, hmppsManageUsersApi, prisonApi, whereaboutsApi)
-        .attendanceStatisticsOffendersList,
-    )
-
-    router.get(
-      '/manage-prisoner-whereabouts/attendance-reason-statistics/suspended',
-      isActivitiesRolledOut,
-      attendanceStatisticsFactory(oauthApi, hmppsManageUsersApi, prisonApi, whereaboutsApi)
-        .attendanceStatisticsSuspendedList,
-    )
-
-    router.get(
-      '/manage-prisoner-whereabouts/select-residential-location',
-      isActivitiesRolledOut,
-      selectResidentialLocationController(locationsInsidePrisonApi, systemOauthClient).index,
-    )
-    router.post(
-      '/manage-prisoner-whereabouts/select-residential-location',
-      isActivitiesRolledOut,
-      selectResidentialLocationController(locationsInsidePrisonApi, systemOauthClient).post,
-    )
-
-    router.get(
-      '/manage-prisoner-whereabouts/select-location',
-      isActivitiesRolledOut,
-      selectActivityLocation({ prisonApi }).index,
-    )
-    router.post(
-      '/manage-prisoner-whereabouts/select-location',
-      isActivitiesRolledOut,
-      selectActivityLocation({ prisonApi }).post,
     )
   }
 
@@ -280,20 +221,6 @@ const setup = ({
   }
 
   router.use(
-    '/view-all-appointments',
-    isAppointmentsRolledOut,
-    viewAppointments({
-      systemOauthClient,
-      prisonApi,
-      offenderSearchApi,
-      whereaboutsApi,
-      locationsInsidePrisonApi,
-      bookAVideoLinkApi,
-      nomisMapping,
-    }),
-  )
-
-  router.use(
     '/offenders/:offenderNo/confirm-appointment',
     isAppointmentsRolledOut,
     confirmAppointmentRouter({ prisonApi, locationsInsidePrisonApi, systemOauthClient, logError }),
@@ -303,20 +230,6 @@ const setup = ({
     '/offenders/:offenderNo/retention-reasons',
     retentionReasonsRouter({ prisonApi, dataComplianceApi, logError }),
   )
-
-  router.use('/manage-prisoner-whereabouts/activity-results*', (req, res, next) => {
-    const { activeCaseLoadId } = req.session.userDetails
-    if (
-      activities.enabled_prisons.split(',').includes(activeCaseLoadId) ||
-      appointments.enabled_prisons.split(',').includes(activeCaseLoadId)
-    ) {
-      res.render('whereaboutsServiceDeactivated.njk', {
-        activeCaseLoadId,
-      })
-    } else {
-      next()
-    }
-  })
 
   router.use('/change-someones-cell', (req, res) => res.redirect('/change-someones-cell-has-moved'))
 
@@ -338,8 +251,6 @@ const setup = ({
   router.use('/change-someones-cell*', permit(oauthApi, ['CELL_MOVE']), changeSomeonesCellHasMovedRouter())
 
   router.use('/current-covid-units', isCovidUnitsEnabled, covidRouter(systemOauthClient, prisonApi, prisonerAlertsApi))
-
-  router.use('/attendance-changes', attendanceChangesRouter({ prisonApi, whereaboutsApi, systemOauthClient }))
 
   router.use('/prisoner-search', prisonerSearchRouter)
 
