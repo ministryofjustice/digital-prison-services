@@ -4,7 +4,11 @@ import config from './config'
 const router = express.Router()
 
 export default () => {
-  router.get(
+  // Register each path separately: an array of paths is reported to telemetry as one comma-joined http.route
+  const redirectEach = (paths: string[], handler: express.RequestHandler) =>
+    paths.forEach(path => router.get(path, handler))
+
+  redirectEach(
     [
       '/manage-prisoner-whereabouts/select-residential-location',
       '/manage-prisoner-whereabouts/prisoners-unaccounted-for',
@@ -15,7 +19,7 @@ export default () => {
     (req, res) => res.redirect(301, `${config.apis.activities.url}/unlock-list`),
   )
 
-  router.get(
+  redirectEach(
     [
       '/manage-prisoner-whereabouts/attendance-reason-statistics',
       '/manage-prisoner-whereabouts/attendance-reason-statistics/*',
@@ -34,7 +38,7 @@ export default () => {
 
   router.get('/offenders/:offenderNo/quick-look', (req, res) => res.redirect(301, `/prisoner/${req.params.offenderNo}`))
 
-  router.get(['/offenders/:offenderNo/iep-details', '/offenders/:offenderNo/incentive-level-details'], (req, res) =>
+  redirectEach(['/offenders/:offenderNo/iep-details', '/offenders/:offenderNo/incentive-level-details'], (req, res) =>
     res.redirect(301, `${config.apis.incentives.ui_url}/incentive-reviews/prisoner/${req.params.offenderNo}/`),
   )
 

@@ -9,6 +9,10 @@
     "node": "^24"
   },
   "overrides": {
+    "@opentelemetry/core": "3.1.2",
+    "@azure/monitor-opentelemetry-exporter": {
+      "@opentelemetry/core": "2.12.1"
+    },
     "diff": "^8.0.3",
     "eslint-plugin-import": {
       "minimatch": "^8.0.0"

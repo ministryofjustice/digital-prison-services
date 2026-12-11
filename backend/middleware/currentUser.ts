@@ -14,12 +14,12 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
     const { activeCaseLoadId, username } = req.session.userDetails
     const { allCaseloads: caseloads } = req.session
 
-    const activeCaseLoad = caseloads.find((cl) => cl.caseLoadId === activeCaseLoadId)
+    const activeCaseLoad = caseloads.find(cl => cl.caseLoadId === activeCaseLoadId)
     if (activeCaseLoad) {
       return activeCaseLoad
     }
 
-    const potentialCaseLoad = caseloads.find((cl) => cl.caseLoadId !== '___')
+    const potentialCaseLoad = caseloads.find(cl => cl.caseLoadId !== '___')
     if (potentialCaseLoad) {
       const systemContext = await getClientCredentialsTokens(username)
       const firstCaseLoadId = potentialCaseLoad.caseLoadId
@@ -35,17 +35,21 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
     return null
   }
 
-  const getUserRoles = async (req, res) => {
+  const getTokenClaims = res => {
     try {
-      const { authorities: roles = [] } = jwtDecode(res.locals.access_token) as { authorities?: string[] }
-      if (!roles) {
+      const {
+        authorities: userRoles = [],
+        user_id: userId,
+        user_uuid: userUuid,
+      } = jwtDecode(res.locals.access_token) as { authorities?: string[]; user_id?: string; user_uuid?: string }
+      if (!userRoles) {
         logger.info('No user roles available')
       }
-      return roles
+      return { userRoles, userId, userUuid }
     } catch (error) {
       logger.warn(error, 'Failed to retrieve roles')
     }
-    return null
+    return { userRoles: null }
   }
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -58,12 +62,15 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
         req.session.allCaseloads = allCaseloads
       }
 
-      const userRoles = await getUserRoles(req, res)
+      // userId and userUuid are picked up by the hmpps-azure-telemetry user metadata middleware
+      const { userRoles, userId, userUuid } = getTokenClaims(res)
       const activeCaseLoad = await getActiveCaseload(req, res)
 
       res.locals.user = {
         ...res.locals.user,
         username: req.session.userDetails.username,
+        userId,
+        userUuid,
         userRoles,
         allCaseloads: req.session.allCaseloads,
         displayName: forenameToInitial(req.session.userDetails.name),
