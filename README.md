@@ -32,6 +32,16 @@ docker run -p 3000:3000 -d \
      quay.io/hmpps/digital-prison-services:latest
 ```
 
+## Request telemetry
+
+Telemetry is initialised before Express in `backend/index.ts`. The session middleware binds
+its continuation to the incoming async context because the Redis 3 session client does not
+preserve it. Without this binding, authenticated requests lose their route, user metadata
+and downstream trace correlation, leaving Application Insights request names such as `GET`.
+Matched routes should be named with the method and route pattern, for example
+`GET /manage-prisoner-whereabouts/scheduled-moves`, not a raw URL containing identifiers.
+Responses sent before a route is matched can still have method-only names.
+
 ## Retired whereabouts pages
 
 The residential-location, activity-location, prisoners-unaccounted-for, all-appointments and

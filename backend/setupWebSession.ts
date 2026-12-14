@@ -1,3 +1,4 @@
+import { AsyncResource } from 'node:async_hooks'
 import express from 'express'
 import { createClient } from 'redis'
 import session from 'express-session'
@@ -26,23 +27,26 @@ export default () => {
     return new RedisStore({ client })
   }
 
-  router.use(
-    session({
-      store: getSessionStore(),
-      secret: [config.hmppsCookie.sessionSecret],
-      resave: false,
-      saveUninitialized: false,
-      rolling: true,
-      name: config.hmppsCookie.name,
-      cookie: {
-        domain: config.hmppsCookie.domain,
-        httpOnly: true,
-        maxAge: config.hmppsCookie.expiryMinutes * 60 * 1000,
-        sameSite: 'lax',
-        secure: config.app.production,
-        signed: true,
-      },
-    })
-  )
+  const sessionMiddleware = session({
+    store: getSessionStore(),
+    secret: [config.hmppsCookie.sessionSecret],
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    name: config.hmppsCookie.name,
+    cookie: {
+      domain: config.hmppsCookie.domain,
+      httpOnly: true,
+      maxAge: config.hmppsCookie.expiryMinutes * 60 * 1000,
+      sameSite: 'lax',
+      secure: config.app.production,
+      signed: true,
+    },
+  })
+
+  router.use((req, res, next) => {
+    // Redis 3 callbacks lose async context; restore it before auth and route instrumentation run.
+    sessionMiddleware(req, res, AsyncResource.bind(next))
+  })
   return router
 }
