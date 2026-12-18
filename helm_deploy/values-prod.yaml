@@ -12,7 +12,6 @@ generic-service:
     API_ENDPOINT_URL: https://prison-api.prison.service.justice.gov.uk/
     OAUTH_ENDPOINT_URL: https://sign-in.hmpps.service.justice.gov.uk/auth/
     HMPPS_MANAGE_USERS_API_URL: https://manage-users-api.hmpps.service.justice.gov.uk
-    API_WHEREABOUTS_ENDPOINT_URL: https://whereabouts-api.service.justice.gov.uk/
     API_LOCATIONS_INSIDE_PRISON_ENDPOINT_URL: https://locations-inside-prison-api.hmpps.service.justice.gov.uk
     API_NOMIS_MAPPING_ENDPOINT_URL: https://nomis-sync-prisoner-mapping.hmpps.service.justice.gov.uk
     LICENCES_URL: https://licences.prison.service.justice.gov.uk/

@@ -1,9 +1,7 @@
-import moment from 'moment'
 import EsweService, {
   DEFAULT_SKILL_LEVELS,
   DEFAULT_GOALS,
   DEFAULT_COURSE_DATA,
-  DEFAULT_WORK_DATA,
   DEFAULT_TABLE_DATA,
 } from '../services/esweService'
 import { makeNotFoundError } from './helpers'
@@ -32,33 +30,24 @@ jest.mock('../config', () => ({
   },
 }))
 
-const sixMonthsAgo = moment().startOf('day').subtract(6, 'month')
-const yesterday = moment().startOf('day').subtract(1, 'd')
-
 describe('Education skills and work experience', () => {
   const dummyLearnerProfiles = getDummyLearnerProfiles()
   const dummyEducations = getDummyEducations()
   const dummyGoals = getDummyGoals()
   const dummyActivitiesHistory = getdummyActivitiesHistory()
-  const dummyPrisonerDetails = getDummyPrisonerDetails()
   const credentialsRef = {}
   const curiousApi = {} as CuriousApi
   const prisonApi = {} as any
-  const whereaboutsApi = {} as any
   const systemOauthClient = {
     getClientCredentialsTokens: jest.fn(),
   }
   const dummyNeurodivergence = getDummyLearnerDivergence()
-  const whereaboutsContext = 'TOKEN'
   let service
   let getLearnerProfilesMock
   let getLearnerEducationMock
   let getLearnerLatestAssessmentsMock
   let getLearnerGoalsMock
   let getLearnerActivitiesHistoryMock
-  let getPrisonerDetailsMock
-  let getUnacceptableAbsencesMock
-  let getUnacceptableAbsenceDetailMock
   let getLearnerEmployabilitySkillsMock
   let getLearnerdivergenceMock
   beforeEach(() => {
@@ -67,9 +56,6 @@ describe('Education skills and work experience', () => {
     getLearnerLatestAssessmentsMock = jest.fn()
     getLearnerGoalsMock = jest.fn()
     getLearnerActivitiesHistoryMock = jest.fn()
-    getPrisonerDetailsMock = jest.fn()
-    getUnacceptableAbsencesMock = jest.fn()
-    getUnacceptableAbsenceDetailMock = jest.fn()
     getLearnerEmployabilitySkillsMock = jest.fn()
     getLearnerdivergenceMock = jest.fn()
     curiousApi.getLearnerProfiles = getLearnerProfilesMock
@@ -79,9 +65,6 @@ describe('Education skills and work experience', () => {
     curiousApi.getLearnerNeurodivergence = getLearnerdivergenceMock
     curiousApi.getLearnerEmployabilitySkills = getLearnerEmployabilitySkillsMock
     prisonApi.getOffenderActivitiesHistory = getLearnerActivitiesHistoryMock
-    whereaboutsApi.getUnacceptableAbsences = getUnacceptableAbsencesMock
-    whereaboutsApi.getUnacceptableAbsenceDetail = getUnacceptableAbsenceDetailMock
-    prisonApi.getPrisonerDetails = getPrisonerDetailsMock
     systemOauthClient.getClientCredentialsTokens.mockReset()
     jest.spyOn(app, 'esweEnabled', 'get').mockReturnValue(true)
 
@@ -89,11 +72,10 @@ describe('Education skills and work experience', () => {
     getLearnerEducationMock.mockResolvedValue(dummyEducations)
     getLearnerGoalsMock.mockResolvedValue(dummyGoals)
     getLearnerActivitiesHistoryMock.mockResolvedValue(dummyActivitiesHistory)
-    getPrisonerDetailsMock.mockResolvedValue(dummyPrisonerDetails)
     getLearnerdivergenceMock.mockResolvedValue(dummyNeurodivergence)
 
     systemOauthClient.getClientCredentialsTokens.mockReturnValue(credentialsRef)
-    service = EsweService.create(curiousApi, systemOauthClient, prisonApi, whereaboutsApi)
+    service = EsweService.create(curiousApi, systemOauthClient, prisonApi)
   })
 
   describe('learner profiles', () => {
@@ -382,75 +364,6 @@ describe('Education skills and work experience', () => {
       getLearnerActivitiesHistoryMock.mockResolvedValue(dummyActivitiesHistory)
       const actual = await service.getActivitiesHistoryDetails(nomisId)
       expect(actual.content).toEqual(expected)
-    })
-  })
-
-  describe('Unacceptable absences details', () => {
-    const nomisId = 'G8930UW'
-
-    it('should return null content on error', async () => {
-      getUnacceptableAbsenceDetailMock.mockRejectedValue(new Error('error'))
-      const actual = await service.getAttendanceDetails(nomisId)
-      expect(actual.content).toBeNull()
-    })
-
-    it('should return expected response when the prisoner is not found', async () => {
-      getUnacceptableAbsenceDetailMock.mockRejectedValue(makeNotFoundError())
-      const actual = await service.getAttendanceDetails(nomisId)
-      expect(actual.content).toEqual({
-        ...DEFAULT_TABLE_DATA,
-        dateRange: { fromDate: sixMonthsAgo, toDate: yesterday },
-      })
-    })
-
-    it('should return the expected response if the user has no data', async () => {
-      getUnacceptableAbsenceDetailMock.mockResolvedValue({
-        content: [],
-        pageable: { offset: 0, pageSize: 20 },
-        totalElements: 0,
-      })
-
-      const actual = await service.getAttendanceDetails(nomisId, 3)
-
-      expect(actual.content).toEqual({
-        ...DEFAULT_TABLE_DATA,
-        dateRange: { fromDate: sixMonthsAgo, toDate: yesterday },
-      })
-      expect(getUnacceptableAbsenceDetailMock).toHaveBeenCalledWith(
-        credentialsRef,
-        nomisId,
-        sixMonthsAgo.format('YYYY-MM-DD'),
-        yesterday.format('YYYY-MM-DD'),
-        3
-      )
-    })
-
-    it('should return the expected response if the user has data', async () => {
-      const list = [
-        { eventDate: '2021-09-21', activity: 'Activity1' },
-        { eventDate: '2021-09-22', activity: 'Activity2' },
-      ]
-      const expected = {
-        fullDetails: list,
-        dateRange: { fromDate: sixMonthsAgo, toDate: yesterday },
-        pagination: { limit: 20, offset: 0, totalRecords: 2 },
-      }
-      getUnacceptableAbsenceDetailMock.mockResolvedValue({
-        content: list,
-        pageable: { offset: 0, pageSize: 20 },
-        totalElements: 2,
-      })
-
-      const actual = await service.getAttendanceDetails(nomisId, 4)
-
-      expect(actual.content).toEqual(expected)
-      expect(getUnacceptableAbsenceDetailMock).toHaveBeenCalledWith(
-        credentialsRef,
-        nomisId,
-        sixMonthsAgo.format('YYYY-MM-DD'),
-        yesterday.format('YYYY-MM-DD'),
-        4
-      )
     })
   })
 
@@ -774,128 +687,6 @@ describe('Education skills and work experience', () => {
       })
     })
 
-    describe('Work inside prison', () => {
-      const nomisId = 'G3609VL'
-      it('should return null content on work history api error', async () => {
-        getLearnerActivitiesHistoryMock.mockRejectedValue(new Error('error'))
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(actual.content.currentWorkData).toBeNull()
-      })
-      it('should return null content on Unacceptable Absences api error', async () => {
-        getUnacceptableAbsencesMock.mockRejectedValue(new Error('whereabouts api error'))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(actual.content.unacceptableAbsenceSummary).toBeNull()
-      })
-      it('should return null content on prisoner details api error', async () => {
-        getPrisonerDetailsMock.mockRejectedValue(new Error('error'))
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(actual.content.currentWorkData).toBeNull()
-      })
-      it('should call the endpoints with the correct prn, context and dates', async () => {
-        const oneYearAgo = moment().subtract(1, 'year').format('YYYY-MM-DD')
-        await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(systemOauthClient.getClientCredentialsTokens).toHaveBeenCalledTimes(1)
-        expect(getLearnerActivitiesHistoryMock).toHaveBeenCalledWith(credentialsRef, nomisId, oneYearAgo, {
-          size: 1000,
-        })
-        expect(getUnacceptableAbsencesMock).toHaveBeenCalledTimes(2) // may change
-      })
-      it('should return expected response when the prisoner is not found', async () => {
-        getLearnerActivitiesHistoryMock.mockRejectedValue(makeNotFoundError())
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(actual.content.currentWorkData).toEqual(DEFAULT_WORK_DATA)
-      })
-      it('should return the expected response if the user has no work', async () => {
-        getLearnerActivitiesHistoryMock.mockResolvedValue({ content: [] })
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        expect(actual.content.currentWorkData).toEqual(DEFAULT_WORK_DATA)
-      })
-      it('should return the expected response if the user has no current work but has historical work', async () => {
-        const dummyActivitiesHistoryNoCurrent = {
-          content: [
-            {
-              bookingId: 1102484,
-              agencyLocationId: 'MDI',
-              agencyLocationDescription: 'Moorland (HMP & YOI)',
-              description: 'Cleaner HB1 AM',
-              startDate: '2021-07-20',
-              endDate: '2021-07-23',
-              isCurrentActivity: false,
-            },
-            {
-              bookingId: 1102484,
-              agencyLocationId: 'MDI',
-              agencyLocationDescription: 'Moorland (HMP & YOI)',
-              description: 'Cleaner HB1 PM',
-              startDate: '2021-07-20',
-              isCurrentActivity: false,
-            },
-          ],
-        }
-        getLearnerActivitiesHistoryMock.mockResolvedValue(dummyActivitiesHistoryNoCurrent)
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-
-        const expected = {
-          currentJobs: [],
-          workHistoryPresent: true,
-        }
-        expect(actual.content.currentWorkData).toEqual(expected)
-      })
-      it('should filter out work that is not in the current caseload', async () => {
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        const expected = {
-          currentJobs: [
-            {
-              label: 'Cleaner BB1 AM',
-              value: 'Started on 19 August 2021',
-            },
-          ],
-          workHistoryPresent: true,
-        }
-        expect(actual.content.currentWorkData).toEqual(expected)
-      })
-      it('should return the expected response if the user has current work and historical work', async () => {
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        const expected = {
-          currentJobs: [
-            {
-              label: 'Cleaner BB1 AM',
-              value: 'Started on 19 August 2021',
-            },
-          ],
-          workHistoryPresent: true,
-        }
-        expect(actual.content.currentWorkData).toEqual(expected)
-      })
-      it('should return the expected unacceptable absences data with absences', async () => {
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(4))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        const expected = {
-          acceptableAbsence: 7,
-          unacceptableAbsence: 4,
-          total: 42,
-          noneInSixMonths: false,
-        }
-        expect(actual.content.unacceptableAbsenceSummary).toEqual(expected)
-      })
-      it('should return the expected unacceptable absences data if no such absences', async () => {
-        getUnacceptableAbsencesMock.mockResolvedValue(getDummyUnacceptableAbsenceSummary(0))
-        const actual = await service.getCurrentActivities(whereaboutsContext, nomisId)
-        const expected = {
-          acceptableAbsence: 7,
-          unacceptableAbsence: 0,
-          total: 42,
-          noneInSixMonths: true,
-        }
-        expect(actual.content.unacceptableAbsenceSummary).toEqual(expected)
-      })
-    })
-
     describe('Employability Skills', () => {
       const nomisId = 'G3609VL'
 
@@ -1081,46 +872,6 @@ describe('Education skills and work experience', () => {
     })
   })
 })
-
-function getDummyPrisonerDetails() {
-  return [
-    {
-      offenderNo: 'G6123VU',
-      firstName: 'JOHN',
-      lastName: 'SAUNDERS',
-      dateOfBirth: '1990-10-12',
-      gender: 'Male',
-      sexCode: 'M',
-      nationalities: 'multiple nationalities field',
-      currentlyInPrison: 'Y',
-      latestBookingId: 1102484,
-      latestLocationId: 'MDI',
-      latestLocation: 'Moorland (HMP & YOI)',
-      internalLocation: 'MDI-3-2-026',
-      pncNumber: '08/359381C',
-      croNumber: '400862/08W',
-      ethnicity: 'White: Eng./Welsh/Scot./N.Irish/British',
-      ethnicityCode: 'W1',
-      birthCountry: 'England',
-      religion: 'Celestial Church of God',
-      religionCode: 'CCOG',
-      convictedStatus: 'Convicted',
-      legalStatus: 'RECALL',
-      imprisonmentStatus: 'CUR_ORA',
-      imprisonmentStatusDesc: 'ORA Recalled from Curfew Conditions',
-      receptionDate: '2016-05-30',
-      maritalStatus: 'No',
-    },
-  ]
-}
-
-function getDummyUnacceptableAbsenceSummary(unacceptableAbsence) {
-  return {
-    acceptableAbsence: 7,
-    unacceptableAbsence,
-    total: 42,
-  }
-}
 
 function getDummyLearnerProfiles(): LearnerProfile[] {
   return [

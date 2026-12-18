@@ -9,7 +9,6 @@ const health = healthFactory(
   joinUrlPath(config.apis.oauth2.url, '/health/ping'),
   joinUrlPath(config.apis.hmppsManageUsers.url, '/health/ping'),
   joinUrlPath(config.apis.prisonApi.url, '/health/ping'),
-  joinUrlPath(config.apis.whereabouts.url, '/health/ping'),
   joinUrlPath(config.apis.deliusIntegration.url, '/health'),
   joinUrlPath(config.apis.caseNotes.url, '/health/ping'),
   joinUrlPath(config.apis.tokenverification.url, '/health/ping'),

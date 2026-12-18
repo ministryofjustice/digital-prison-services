@@ -26,9 +26,7 @@ type CurrentCoursesEnhanced = FeatureFlagged<eswe.CurrentCoursesEnhanced>
 type LearnerEducationFullDetails = FeatureFlagged<eswe.LearnerEducationFullDetails>
 type EmployabilitySkills = FeatureFlagged<Map<EmployabilitySkill, EmployabilitySkillsReview>>
 type EmployabilitySkillsDetails = FeatureFlagged<Map<EmployabilitySkill, EmployabilitySkillsReview[]>>
-type CurrentWork = FeatureFlagged<eswe.OffenderCurrentWork>
 type activitiesHistory = FeatureFlagged<eswe.activitiesHistory>
-type attendanceDetails = FeatureFlagged<eswe.attendanceDetails>
 type NeuroDivergence = FeatureFlagged<eswe.NeuroDivergence[]>
 
 const DATE_FORMAT = 'YYYY-MM-DD'
@@ -49,11 +47,6 @@ export const DEFAULT_GOALS = {
 export const DEFAULT_COURSE_DATA = {
   historicalCoursesPresent: false,
   currentCourseData: [],
-}
-
-export const DEFAULT_WORK_DATA = {
-  workHistoryPresent: false,
-  currentJobs: [],
 }
 
 export const DEFAULT_TABLE_DATA = {
@@ -133,15 +126,14 @@ const createSkillAssessmentSummary = (learnerAssessment: LearnerAssessment) => {
  * Education skills and work experience (ESWE)
  */
 export default class EsweService {
-  static create(curiousApi: CuriousApi, systemOauthClient: any, prisonApi: any, whereaboutsApi: any): EsweService {
-    return new EsweService(curiousApi, systemOauthClient, prisonApi, whereaboutsApi)
+  static create(curiousApi: CuriousApi, systemOauthClient: any, prisonApi: any): EsweService {
+    return new EsweService(curiousApi, systemOauthClient, prisonApi)
   }
 
   constructor(
     private readonly curiousApi: CuriousApi,
     private readonly systemOauthClient: any,
-    private readonly prisonApi: any,
-    private readonly whereaboutsApi: any
+    private readonly prisonApi: any
   ) {}
 
   callActivitiesHistoryApi = (context, nomisId: string, params) => {
@@ -531,58 +523,6 @@ export default class EsweService {
     return createFlaggedContent(null)
   }
 
-  async getCurrentActivities(whereaboutsContext, nomisId: string): Promise<CurrentWork> {
-    const yesterday = moment().subtract(1, 'd').format('YYYY-MM-DD')
-    let unacceptableAbsenceSummary
-    let currentWorkData = DEFAULT_WORK_DATA
-    try {
-      const sixMonthCheck = await this.whereaboutsApi.getUnacceptableAbsences(
-        whereaboutsContext,
-        nomisId,
-        moment().subtract(6, 'month').format('YYYY-MM-DD'),
-        yesterday
-      )
-      const thirtyDaySummary = await this.whereaboutsApi.getUnacceptableAbsences(
-        whereaboutsContext,
-        nomisId,
-        moment().subtract(30, 'd').format('YYYY-MM-DD'),
-        yesterday
-      )
-      unacceptableAbsenceSummary = { ...thirtyDaySummary, noneInSixMonths: sixMonthCheck.unacceptableAbsence === 0 }
-    } catch (e) {
-      log.error(`Failed to get learner unacceptable absences (whereabouts). Reason: ${e.message}`)
-      unacceptableAbsenceSummary = null
-    }
-    try {
-      const context = await this.systemOauthClient.getClientCredentialsTokens()
-      const prisonerDetails = await this.prisonApi.getPrisonerDetails(context, nomisId)
-      // Set page size to get all
-      const workActivities = await this.callActivitiesHistoryApi(context, nomisId, { size: 1000 })
-
-      const { content } = workActivities
-      const { latestLocation } = prisonerDetails[0]
-
-      if (content.length && latestLocation) {
-        const currentJobs = content
-          .filter((job) => job.isCurrentActivity && job.agencyLocationDescription === latestLocation)
-          .map((job) => ({
-            label: job.description.trim(),
-            value: `Started on ${readableDateFormat(job.startDate, DATE_FORMAT)}`,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label))
-        currentWorkData = { workHistoryPresent: true, currentJobs }
-      }
-    } catch (e) {
-      if (e.response?.status === 404) {
-        log.info(`Offender record not found in getCurrentActivities().`)
-      } else {
-        currentWorkData = null
-      }
-      log.error(`Failed to get learner unacceptable absences. Reason: ${e.message}`)
-    }
-    return createFlaggedContent({ currentWorkData, unacceptableAbsenceSummary })
-  }
-
   async getActivitiesHistoryDetails(nomisId: string, page: number): Promise<activitiesHistory> {
     try {
       const sort = 'endDate,desc'
@@ -626,40 +566,6 @@ export default class EsweService {
         return createFlaggedContent(DEFAULT_TABLE_DATA)
       }
       log.error(`Failed in getActivitiesHistoryDetails(). Reason: ${e.message}`)
-    }
-    return createFlaggedContent(null)
-  }
-
-  async getAttendanceDetails(nomisId: string, page: number): Promise<attendanceDetails> {
-    const sixMonthsAgo = moment().startOf('day').subtract(6, 'month')
-    const yesterday = moment().startOf('day').subtract(1, 'd')
-    try {
-      const context = await this.systemOauthClient.getClientCredentialsTokens()
-      const data = await this.whereaboutsApi.getUnacceptableAbsenceDetail(
-        context,
-        nomisId,
-        sixMonthsAgo.format('YYYY-MM-DD'),
-        yesterday.format('YYYY-MM-DD'),
-        page
-      )
-
-      const withPagination = {
-        fullDetails: data.content,
-        dateRange: { fromDate: sixMonthsAgo, toDate: yesterday },
-        pagination: {
-          totalRecords: data.totalElements,
-          offset: data.pageable.offset,
-          limit: data.pageable.pageSize,
-        },
-      }
-
-      return createFlaggedContent(withPagination)
-    } catch (e) {
-      if (e.response?.status === 404) {
-        log.info(`Offender record not found in Whereabouts api.`)
-        return createFlaggedContent({ ...DEFAULT_TABLE_DATA, dateRange: { fromDate: sixMonthsAgo, toDate: yesterday } })
-      }
-      log.error(`Failed in getAttendanceDetails(). Reason: ${e.message}`)
     }
     return createFlaggedContent(null)
   }
