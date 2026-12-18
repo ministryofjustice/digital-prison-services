@@ -3,19 +3,6 @@ const absenceReasons = require('./responses/absenceReasons.json')
 const attendance = require('./responses/attendance.json')
 
 module.exports = {
-  stubHealth: (status = 200) =>
-    stubFor({
-      request: {
-        method: 'GET',
-        urlPath: '/whereabouts/health/ping',
-      },
-      response: {
-        status,
-        headers: {
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-      },
-    }),
   stubAttendanceChanges: (changes, status = 200) =>
     stubFor({
       request: {

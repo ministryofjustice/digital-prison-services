@@ -74,7 +74,6 @@ module.exports = defineConfig({
             auth.stubHealth(),
             users.stubHealth(),
             prisonApi.stubHealth(),
-            whereabouts.stubHealth(),
             locationsInsidePrisonApi.stubHealth(),
             caseNotes.stubHealth(),
             tokenverification.stubHealth(),

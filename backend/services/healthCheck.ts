@@ -1,7 +1,6 @@
 import path from 'path'
 import fs from 'fs'
 import { serviceCheckFactory } from '../controllers/healthCheck'
-import config from '../config'
 
 const service = (name, url) => {
   const check = serviceCheckFactory(name, url)
@@ -37,7 +36,6 @@ export default function healthcheckFactory(
   authUrl,
   manageUsersApiUrl,
   prisonApiUrl,
-  whereaboutsUrl,
   deliusIntegrationUrl,
   caseNotesUrl,
   tokenverificationUrl,
@@ -60,10 +58,6 @@ export default function healthcheckFactory(
     service('bookAVideoLinkApi', bookAVideoLinkUrl),
     service('permissions', permissionsUrl),
   ]
-
-  if (!config.app.whereaboutsMaintenanceMode) {
-    checks.push(service('whereabouts', whereaboutsUrl))
-  }
 
   return (callback) =>
     Promise.all(checks.map((fn) => fn())).then((checkResults) => {

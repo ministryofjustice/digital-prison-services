@@ -4,7 +4,6 @@ import clientFactory from './api/oauthEnabledClient'
 import config from './config'
 import { prisonApiFactory } from './api/prisonApi'
 import { oauthApiFactory } from './api/oauthApi'
-import { whereaboutsApiFactory } from './api/whereaboutsApi'
 import { locationsInsidePrisonApiFactory } from './api/locationsInsidePrisonApi'
 import { deliusIntegrationApiFactory } from './api/deliusIntegrationApi'
 import { dataComplianceApiFactory } from './api/dataComplianceApi'
@@ -22,13 +21,6 @@ export const prisonApi = prisonApiFactory(
   clientFactory({
     baseUrl: config.apis.prisonApi.url,
     timeout: config.apis.prisonApi.timeoutSeconds * 1000,
-  }),
-)
-
-export const whereaboutsApi = whereaboutsApiFactory(
-  clientFactory({
-    baseUrl: config.apis.whereabouts.url,
-    timeout: config.apis.whereabouts.timeoutSeconds * 1000,
   }),
 )
 
@@ -128,7 +120,6 @@ export const permissionsApi = permissionsApiFactory(
 
 export default {
   prisonApi,
-  whereaboutsApi,
   bookAVideoLinkApi,
   locationsInsidePrisonApi,
   oauthApi,

@@ -55,13 +55,13 @@ permanently redirect (301) for all caseloads, including during whereabouts maint
 These existing environment variables select the dev, preprod or production Activities and
 Appointments service. Legacy query parameters are not forwarded. Permanent redirects can be
 cached by browsers, so reverting them may not immediately affect previous visitors.
-People due to leave and Video Link Daily Schedule are unchanged. Remaining whereabouts API
-consumers are not removed by these redirects.
+People due to leave and Video Link Daily Schedule are unchanged. The Whereabouts API client
+and its remaining dependent endpoints have since been removed.
 
 ## Cypress integration tests
 
 The `integration-tests` directory contains a set of Cypress integration tests for the `digital-prison-services` application.
-These tests use WireMock to stub the application's dependencies on the prisonApi, oauth and whereabouts RESTful APIs.
+These tests use WireMock to stub the application's REST API dependencies.
 
 ### Running the Cypress tests
 

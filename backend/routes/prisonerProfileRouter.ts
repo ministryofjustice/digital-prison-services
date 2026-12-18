@@ -6,8 +6,8 @@ import prisonerProfileRedirect from '../controllers/prisonerProfile/prisonerProf
 
 const router = express.Router({ mergeParams: true })
 
-const controller = ({ prisonApi, systemOauthClient, whereaboutsApi, curiousApi }) => {
-  const esweService = EsweService.create(curiousApi, systemOauthClient, prisonApi, whereaboutsApi)
+const controller = ({ prisonApi, systemOauthClient, curiousApi }) => {
+  const esweService = EsweService.create(curiousApi, systemOauthClient, prisonApi)
 
   router.get('/', prisonerProfileRedirect({ path: '/' }))
 
