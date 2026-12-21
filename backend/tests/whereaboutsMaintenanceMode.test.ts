@@ -42,7 +42,6 @@ describe('Whereabouts maintenance mode flag is true', () => {
   app.use(
     routes({
       prisonApi: '',
-      whereaboutsApi: '',
       oauthApi: '',
       deliusIntegrationApi: '',
       dataComplianceApi: '',

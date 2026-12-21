@@ -89,13 +89,11 @@ if (!config.app.disableRequestLimiter) app.use(requestLimiter())
 app.use(
   setupApiRoutes({
     prisonApi: apis.prisonApi,
-    whereaboutsApi: apis.whereaboutsApi,
     locationsInsidePrisonApi: apis.locationsInsidePrisonApi,
     oauthApi: apis.oauthApi,
     getClientCredentialsTokens,
     hmppsManageUsersApi: apis.hmppsManageUsersApi,
     caseNotesApi: apis.caseNotesApi,
-    prisonerAlertsApi: apis.prisonerAlertsApi,
   }),
 )
 
@@ -107,8 +105,6 @@ app.use(
   routes({
     prisonApi: apis.prisonApi,
     prisonerAlertsApi: apis.prisonerAlertsApi,
-    whereaboutsApi: apis.whereaboutsApi,
-    bookAVideoLinkApi: apis.bookAVideoLinkApi,
     locationsInsidePrisonApi: apis.locationsInsidePrisonApi,
     oauthApi: apis.oauthApi,
     hmppsManageUsersApi: apis.hmppsManageUsersApi,
@@ -120,7 +116,6 @@ app.use(
     nomisMapping: apis.nomisMapping,
     whereaboutsMaintenanceMode: config.app.whereaboutsMaintenanceMode,
     permissionsApi: apis.permissionsApi,
-    getClientCredentialsTokens,
   }),
 )
 app.use(setupReactRoutes())

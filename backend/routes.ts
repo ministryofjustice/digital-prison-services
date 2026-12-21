@@ -12,7 +12,6 @@ import bulkAppointmentsSlipsRouter from './routes/appointments/bulkAppointmentsS
 import bulkAppointmentsUploadRouter from './routes/appointments/bulkAppointmentsUploadRouter'
 import bulkAppointmentsClashesRouter from './routes/appointments/bulkAppointmentsClashesRouter'
 import changeCaseloadRouter from './routes/changeCaseloadRouter'
-import addAppointmentRouter from './routes/appointments/addAppointmentRouter'
 import confirmAppointmentRouter from './routes/appointments/confirmAppointmentRouter'
 import prisonerProfileRouter from './routes/prisonerProfileRouter'
 import retentionReasonsRouter from './routes/retentionReasonsRouter'
@@ -30,14 +29,8 @@ import notificationBar from './middleware/notificationHandler'
 import systemOauthClient from './api/systemOauthClient'
 import backToStart from './controllers/backToStart'
 import permit from './controllers/permit'
-import appointmentDetailsServiceFactory from './services/appointmentDetailsService'
-import appointmentDetails from './controllers/appointmentDetails'
-import appointmentConfirmDeletion from './controllers/appointmentConfirmDeletion'
-import appointmentDeleteRecurringBookings from './controllers/appointmentDeleteRecurringBookings'
-import appointmentDeleted from './controllers/appointmentDeleted'
 import { cacheFactory } from './utils/singleValueInMemoryCache'
 import asyncMiddleware from './middleware/asyncHandler'
-import videoLinkBookingServiceFactory from './services/videoLinkBookingService'
 
 import whereaboutsRouter from './routes/whereabouts/whereaboutsRouter'
 import maintenancePage from './controllers/maintenancePage'
@@ -86,8 +79,6 @@ const router = express.Router()
 const setup = ({
   prisonApi,
   prisonerAlertsApi,
-  whereaboutsApi,
-  bookAVideoLinkApi,
   locationsInsidePrisonApi,
   oauthApi,
   hmppsManageUsersApi,
@@ -97,17 +88,9 @@ const setup = ({
   offenderSearchApi,
   curiousApi,
   whereaboutsMaintenanceMode,
-  getClientCredentialsTokens,
   nomisMapping,
   permissionsApi,
 }) => {
-  const videoLinkBookingService = videoLinkBookingServiceFactory({
-    whereaboutsApi,
-    bookAVideoLinkApi,
-    locationsInsidePrisonApi,
-    nomisMapping,
-  })
-
   router.use(async (req, res, next) => {
     res.locals = {
       ...res.locals,
@@ -216,7 +199,6 @@ const setup = ({
       '/offenders/:offenderNo/add-appointment',
       isCreateIndividualAppointmentRolledOut,
       redirectToPrisonerProfileForAppointments,
-      addAppointmentRouter({ systemOauthClient, prisonApi, locationsInsidePrisonApi, whereaboutsApi, logError }),
     )
   }
 
@@ -245,7 +227,7 @@ const setup = ({
 
   router.use(
     '/prisoner/:offenderNo',
-    prisonerProfileRouter({ prisonApi, systemOauthClient, whereaboutsApi, curiousApi }),
+    prisonerProfileRouter({ prisonApi, systemOauthClient, curiousApi }),
   )
 
   router.use('/change-someones-cell*', permit(oauthApi, ['CELL_MOVE']), changeSomeonesCellHasMovedRouter())
@@ -276,75 +258,7 @@ const setup = ({
   if (whereaboutsMaintenanceMode) {
     router.use('/appointment-details*', isAppointmentsRolledOut, maintenancePage('Appointment details'))
   } else {
-    router.get(
-      '/appointment-details/:id/confirm-deletion',
-      isAppointmentsRolledOut,
-      appointmentConfirmDeletion({
-        whereaboutsApi,
-        appointmentDetailsService: appointmentDetailsServiceFactory({
-          prisonApi,
-          videoLinkBookingService,
-          locationsInsidePrisonApi,
-          nomisMapping,
-          getClientCredentialsTokens,
-          hmppsManageUsersApi,
-        }),
-        videoLinkBookingService,
-        getClientCredentialsTokens,
-        systemOauthClient,
-      }).index,
-    )
-    router.post(
-      '/appointment-details/:id/confirm-deletion',
-      isAppointmentsRolledOut,
-      appointmentConfirmDeletion({
-        whereaboutsApi,
-        appointmentDetailsService: appointmentDetailsServiceFactory({
-          prisonApi,
-          videoLinkBookingService,
-          locationsInsidePrisonApi,
-          nomisMapping,
-          getClientCredentialsTokens,
-          hmppsManageUsersApi,
-        }),
-        videoLinkBookingService,
-        getClientCredentialsTokens,
-        systemOauthClient,
-      }).post,
-    )
-    router.get(
-      '/appointment-details/:id/delete-recurring-bookings',
-      isAppointmentsRolledOut,
-      appointmentDeleteRecurringBookings({
-        whereaboutsApi,
-      }).index,
-    )
-    router.post(
-      '/appointment-details/:id/delete-recurring-bookings',
-      isAppointmentsRolledOut,
-      appointmentDeleteRecurringBookings({
-        whereaboutsApi,
-      }).post,
-    )
-    router.get('/appointment-details/deleted', isAppointmentsRolledOut, appointmentDeleted().index)
-    router.use(
-      '/appointment-details/:id',
-      isAppointmentsRolledOut,
-      appointmentDetails({
-        oauthApi,
-        prisonApi,
-        whereaboutsApi,
-        appointmentDetailsService: appointmentDetailsServiceFactory({
-          prisonApi,
-          videoLinkBookingService,
-          locationsInsidePrisonApi,
-          nomisMapping,
-          getClientCredentialsTokens,
-          hmppsManageUsersApi,
-        }),
-        systemOauthClient,
-      }),
-    )
+    router.use('/appointment-details/:id', isAppointmentsRolledOut)
   }
 
   router.get('/save-backlink', prisonerProfileBackLinkRedirect)
