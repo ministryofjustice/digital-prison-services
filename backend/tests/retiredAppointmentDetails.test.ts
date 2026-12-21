@@ -7,6 +7,9 @@ import config from '../config'
 import routes from '../routes'
 
 jest.mock('../raiseAnalyticsEvent', () => jest.fn())
+jest.mock('../contentfulClient', () => ({
+  getEntries: jest.fn().mockResolvedValue({ items: [] }),
+}))
 
 const app = express()
 app.use((req, _res, next) => {
