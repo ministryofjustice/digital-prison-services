@@ -54,13 +54,25 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     if (!req.xhr) {
-      if (!req.session.userDetails) {
-        const userDetails = await hmppsManageUsersApi.currentUser(res.locals)
-        const allCaseloads = await prisonApi.userCaseLoads(res.locals)
-
-        req.session.userDetails = userDetails
-        req.session.allCaseloads = allCaseloads
+      const userDetails = await hmppsManageUsersApi.currentUser(res.locals)
+      const previousUserDetails = req.session.userDetails
+      if (previousUserDetails?.activeCaseLoadId && !userDetails.activeCaseLoadId) {
+        throw new Error('Current user has no active caseload')
       }
+      if (!previousUserDetails || previousUserDetails.activeCaseLoadId !== userDetails.activeCaseLoadId) {
+        const allCaseloads = await prisonApi.userCaseLoads(res.locals)
+        if (
+          previousUserDetails &&
+          userDetails.activeCaseLoadId &&
+          !allCaseloads.some(caseload => caseload.caseLoadId === userDetails.activeCaseLoadId)
+        ) {
+          throw new Error('Current active caseload is not in the user caseload list')
+        }
+
+        req.session.allCaseloads = allCaseloads
+        if (previousUserDetails) req.session.data = null
+      }
+      req.session.userDetails = userDetails
 
       // userId and userUuid are picked up by the hmpps-azure-telemetry user metadata middleware
       const { userRoles, userId, userUuid } = getTokenClaims(res)
