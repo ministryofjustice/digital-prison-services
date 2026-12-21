@@ -9,7 +9,6 @@ const manageUserApi = require('./integration-tests/mockApis/manageUsersApi')
 const prisonApi = require('./integration-tests/mockApis/prisonApi')
 const dataComplianceApi = require('./integration-tests/mockApis/dataCompliance')
 const prisonerProfile = require('./integration-tests/mockApis/prisonerProfile')
-const whereabouts = require('./integration-tests/mockApis/whereabouts')
 const locationsInsidePrisonApi = require('./integration-tests/mockApis/locationsInsidePrisonApi')
 const nomisMapping = require('./integration-tests/mockApis/nomisMapping')
 const tokenverification = require('./integration-tests/mockApis/tokenverification')
@@ -107,10 +106,6 @@ module.exports = defineConfig({
         stubProgEventsAtLocation: ({ caseload, locationId, timeSlot, date, activities }) =>
           Promise.all([prisonApi.stubProgEventsAtLocation(caseload, locationId, timeSlot, date, activities)]),
 
-        stubAttendanceChanges: (response) => Promise.all([whereabouts.stubAttendanceChanges(response)]),
-        stubCourts: whereabouts.stubCourtLocations,
-        stubAddVideoLinkBooking: () => whereabouts.stubAddVideoLinkBooking(),
-        getBookingRequest: () => whereabouts.getBookingRequest(),
         stubCaseNotes: caseNotes.stubCaseNotes,
         stubCaseNoteTypes: caseNotes.stubCaseNoteTypes,
 
@@ -299,14 +294,6 @@ module.exports = defineConfig({
           Promise.all([prisonApi.stubPrisonerSentenceDetails(releaseDates)]),
         stubVerifyToken: (active = true) => tokenverification.stubVerifyToken(active),
         stubSignInPage: auth.redirect,
-        stubGetAbsences: ({ agencyId, reason, absences, reasonDescription }) =>
-          whereabouts.stubGetAbsences(agencyId, reason, absences, reasonDescription),
-        stubGetAbsenceReasons: whereabouts.stubGetAbsenceReasons,
-        stubGetAttendance: ({ caseload, locationId, timeSlot, date, data }) =>
-          Promise.all([whereabouts.stubGetAttendance(caseload, locationId, timeSlot, date, data)]),
-        stubPostAttendance: (response) => whereabouts.stubPostAttendance(response),
-        stubPutAttendance: (response) => whereabouts.stubPutAttendance(response),
-        verifyPostAttendance: () => whereabouts.verifyPostAttendance(),
         stubMovementsBetween: prisonApi.stubMovementsBetween,
         stubOffenderBasicDetails: (basicDetails) => Promise.all([prisonApi.stubOffenderBasicDetails(basicDetails)]),
         stubOffenderFullDetails: (fullDetails) => Promise.all([prisonApi.stubOffenderFullDetails(fullDetails)]),
@@ -334,9 +321,6 @@ module.exports = defineConfig({
           Promise.all([
             prisonApi.stubOffenderSuspendedActivitiesOverDateRange(agencyId, fromDate, toDate, period, suspensions),
           ]),
-        stubPrisonersUnaccountedFor: whereabouts.stubPrisonersUnaccountedFor,
-        stubAttendanceForBookings: ({ agencyId, fromDate, toDate, period, attendances }) =>
-          whereabouts.stubAttendanceForBookings(agencyId, fromDate, toDate, period, attendances),
         stubAppointments: (appointments) => prisonApi.stubAppointments(appointments),
         stubVisits: (visits) => prisonApi.stubVisits(visits),
         stubSentenceData: (details) => prisonApi.stubSentenceData(details),
@@ -417,8 +401,6 @@ module.exports = defineConfig({
         stubCellsWithCapacity: ({ cells }) => prisonApi.stubCellsWithCapacity(cells),
         stubReceptionWithCapacity: ({ agencyId, reception }) =>
           prisonApi.stubReceptionWithCapacity(agencyId, reception),
-        stubCellsWithCapacityByGroupName: ({ agencyId, groupName, response }) =>
-          whereabouts.stubCellsWithCapacityByGroupName({ agencyId, groupName, response }),
         stubInmatesAtLocation: ({ inmates }) => prisonApi.stubInmatesAtLocation(inmates),
         stubOffenderCellHistory: ({ history }) => prisonApi.stubOffenderCellHistory(history),
         stubGetAlerts: ({ agencyId, alerts }) => prisonApi.stubGetAlerts({ agencyId, alerts }),
@@ -436,7 +418,6 @@ module.exports = defineConfig({
         stubPrisonerDetail: ({ prisonerDetail, bookingId }) => prisonApi.stubPrisonerDetail(prisonerDetail, bookingId),
         stubPrisonerFullDetail: ({ prisonerDetail, offenderNo, fullInfo }) =>
           prisonApi.stubPrisonerFullDetail(prisonerDetail, offenderNo, fullInfo),
-        stubMoveToCell: () => whereabouts.stubMoveToCell(),
         stubMoveToCellSwap: () => prisonApi.stubMoveToCellSwap(),
         verifyMoveToCell: (body) => prisonApi.verifyMoveToCell(body),
         stubGetLocationPrefix: ({ agencyId, groupName, response }) =>
@@ -447,8 +428,6 @@ module.exports = defineConfig({
         stubGetLocationByKey: locationsInsidePrisonApi.stubGetLocationByKey,
         stubGetSearchGroups: (caseload) => locationsInsidePrisonApi.stubGetSearchGroups(caseload),
         verifyMoveToCellSwap: ({ bookingId }) => prisonApi.verifyMoveToCellSwap({ bookingId }),
-        stubAttendanceStats: ({ agencyId, fromDate, period, stats }) =>
-          whereabouts.stubAttendanceStats(agencyId, fromDate, period, stats),
         stubCourtEvents: (courtEvents) => prisonApi.stubCourtEvents(courtEvents),
         stubGetEventsByLocationIds: ({ agencyId, date, timeSlot, response }) =>
           prisonApi.stubGetEventsByLocationIds(agencyId, date, timeSlot, response),
@@ -457,8 +436,6 @@ module.exports = defineConfig({
         stubActivityLocationsByDateAndPeriod: ({ locations, date, period, withFault }) =>
           prisonApi.stubActivityLocationsByDateAndPeriod(locations, date, period, withFault),
         stubActivityLocationsConnectionResetFault: () => prisonApi.stubActivityLocationsConnectionResetFault(),
-        stubGetAttendancesForBookings: ({ agencyId, timeSlot, date, data }) =>
-          whereabouts.stubGetAttendancesForBookings(agencyId, timeSlot, date, data),
         stubDocuments: ({ offenderNo, response }) => delius.stubDocuments(offenderNo, response),
         stubDocument: ({ documentId, content }) => delius.stubDocument(documentId, content),
         stubMovementsIn: ({ agencyId, fromDate, movements }) =>
@@ -473,24 +450,12 @@ module.exports = defineConfig({
         stubGetTransactionHistory: ({ response, accountCode, transactionType, fromDate, toDate }) =>
           prisonApi.stubGetTransactionHistory({ response, accountCode, transactionType, fromDate, toDate }),
         stubPrisonerBalances: (response) => prisonApi.stubPrisonerBalances(response),
-        stubGetCellMoveReason: ({ bookingId, bedAssignmentHistorySequence, cellMoveReason, status }) =>
-          whereabouts.stubGetCellMoveReason(bookingId, bedAssignmentHistorySequence, cellMoveReason, status),
         stubGetStaffDetails: ({ username, response }) => manageUsersApi.stubGetStaffDetails(username, response),
-        stubLocationConfig: ({ agencyId, response }) => whereabouts.stubLocationConfig({ agencyId, response }),
         stubGetDetailsFailure: ({ status }) => prisonApi.stubGetDetailsFailure(status),
         stubGetPrisoners: (response) => prisonApi.stubGetPrisoners(response),
         stubGetUserDetailsList: (response) => Promise.all([prisonApi.stubGetUserDetailsList(response)]),
         stubCellMoveHistory: ({ assignmentDate, agencyId, cellMoves }) =>
           prisonApi.stubCellMoveHistory({ assignmentDate, agencyId, cellMoves }),
-        stubGetWhereaboutsAppointments: (appointments) => whereabouts.stubGetWhereaboutsAppointments(appointments),
-        stubCreateAppointment: () => whereabouts.stubCreateAppointment(),
-        stubGetAppointment: ({ appointment, id, status }) =>
-          whereabouts.stubGetAppointment({ appointment, id, status }),
-        stubDeleteAppointment: ({ id, status }) => whereabouts.stubDeleteAppointment({ id, status }),
-        stubDeleteRecurringAppointmentSequence: ({ id, status }) =>
-          whereabouts.stubDeleteRecurringAppointmentSequence({ id, status }),
-        stubGetUnacceptableAbsenceCount: (args) => whereabouts.stubGetUnacceptableAbsenceCount(args),
-        stubGetUnacceptableAbsenceDetail: (args) => whereabouts.stubGetUnacceptableAbsenceDetail(args),
         stubPrisonerSearch: (response) => offenderSearch.stubPrisonerSearch(response),
         stubPrisonerSearchDetails: (response) => offenderSearch.stubPrisonerSearchDetails(response),
         stubPrisonerProfile: prisonerProfile.stubPrisonerProfile,

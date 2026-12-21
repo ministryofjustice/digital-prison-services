@@ -2,7 +2,6 @@ const jwt = require('jsonwebtoken')
 const { stubUserMe, stubUserMeNoDefaults, stubUser, stubUserNoDefaults } = require('./users')
 const { stubFor, getMatchingRequests } = require('./wiremock')
 const { stubUserLocations } = require('./prisonApi')
-const { stubLocationConfig } = require('./whereabouts')
 
 const createToken = (roles) => {
   const payload = {
@@ -136,7 +135,6 @@ module.exports = {
       stubUserMeNoDefaults(username, 12345, 'James Stuart', undefined),
       stubUserNoDefaults(username, undefined),
       stubUserLocations(),
-      stubLocationConfig({ agencyId: undefined, response: { enabled: false } }),
     ]),
   stubSignIn: (username, caseloadId, roles = []) =>
     Promise.all([
@@ -147,7 +145,6 @@ module.exports = {
       stubUserMe(username, 12345, 'James Stuart', caseloadId),
       stubUser(username, caseloadId),
       stubUserLocations(),
-      stubLocationConfig({ agencyId: caseloadId, response: { enabled: false } }),
     ]),
   stubSignInCourt: () =>
     Promise.all([
