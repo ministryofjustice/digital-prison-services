@@ -141,12 +141,90 @@ describe('Current user', () => {
 
     await controller(req, res, () => {})
 
-    expect(hmppsManageUsersApi.currentUser).not.toHaveBeenCalled()
+    expect(hmppsManageUsersApi.currentUser).toHaveBeenCalled()
     expect(prisonApi.setActiveCaseload).not.toHaveBeenCalled()
     expect(req.session.userDetails).toEqual({
       username: 'BSMITH',
       name: 'Bob Smith',
       activeCaseLoadId: 'MDI',
     })
+  })
+
+  it('refreshes the caseload and clears journey data when it changes in another application', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'LEI' }
+    req.session.allCaseloads = [{ caseLoadId: 'LEI', description: 'Leeds' }]
+    req.session.data = { prisonSpecificData: 'old data' }
+    prisonApi.userCaseLoads.mockResolvedValue([
+      { caseLoadId: 'LEI', description: 'Leeds' },
+      { caseLoadId: 'MDI', description: 'Moorland' },
+    ])
+
+    await controller(req, res, () => {})
+
+    expect(req.session.userDetails.activeCaseLoadId).toBe('MDI')
+    expect(req.session.data).toBeNull()
+    expect(res.locals.user.activeCaseLoad.caseLoadId).toBe('MDI')
+    expect(prisonApi.setActiveCaseload).not.toHaveBeenCalled()
+  })
+
+  it('retains journey data when the caseload has not changed', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'MDI' }
+    req.session.allCaseloads = [{ caseLoadId: 'MDI', description: 'Moorland' }]
+    req.session.data = { ongoing: true }
+
+    await controller(req, res, () => {})
+
+    expect(req.session.data).toEqual({ ongoing: true })
+    expect(prisonApi.userCaseLoads).not.toHaveBeenCalled()
+  })
+
+  it('does not continue with a stale caseload if the current user lookup fails', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'MDI' }
+    req.session.allCaseloads = [{ caseLoadId: 'MDI', description: 'Moorland' }]
+    const next = jest.fn()
+    hmppsManageUsersApi.currentUser.mockRejectedValue(new Error('Manage Users unavailable'))
+
+    await expect(controller(req, res, next)).rejects.toThrow('Manage Users unavailable')
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('does not update the session if refreshing the caseload list fails', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'LEI' }
+    req.session.allCaseloads = [{ caseLoadId: 'LEI', description: 'Leeds' }]
+    req.session.data = { ongoing: true }
+    const next = jest.fn()
+    prisonApi.userCaseLoads.mockRejectedValue(new Error('Prison API unavailable'))
+
+    await expect(controller(req, res, next)).rejects.toThrow('Prison API unavailable')
+    expect(next).not.toHaveBeenCalled()
+    expect(req.session.userDetails.activeCaseLoadId).toBe('LEI')
+    expect(req.session.data).toEqual({ ongoing: true })
+  })
+
+  it('does not replace an existing caseload when the user lookup returns no active caseload', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'LEI' }
+    hmppsManageUsersApi.currentUser.mockResolvedValue({ username: 'BSMITH', name: 'Bob Smith' })
+    const next = jest.fn()
+
+    await expect(controller(req, res, next)).rejects.toThrow('Current user has no active caseload')
+    expect(next).not.toHaveBeenCalled()
+    expect(prisonApi.setActiveCaseload).not.toHaveBeenCalled()
+  })
+
+  it('does not select a different caseload when the updated caseload is absent from the list', async () => {
+    const controller = currentUser({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens })
+    req.session.userDetails = { username: 'BSMITH', name: 'Bob Smith', activeCaseLoadId: 'LEI' }
+    prisonApi.userCaseLoads.mockResolvedValue([{ caseLoadId: 'LEI', description: 'Leeds' }])
+    const next = jest.fn()
+
+    await expect(controller(req, res, next)).rejects.toThrow('Current active caseload is not in the user caseload list')
+    expect(next).not.toHaveBeenCalled()
+    expect(prisonApi.setActiveCaseload).not.toHaveBeenCalled()
+    expect(req.session.userDetails.activeCaseLoadId).toBe('LEI')
   })
 })
