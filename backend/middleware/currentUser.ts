@@ -56,15 +56,35 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
     if (!req.xhr) {
       const userDetails = await hmppsManageUsersApi.currentUser(res.locals)
       const previousUserDetails = req.session.userDetails
-      if (previousUserDetails?.activeCaseLoadId && !userDetails.activeCaseLoadId) {
-        throw new Error('Current user has no active caseload')
+      const caseloadDetails =
+        res.locals.authSource === 'auth' ? null : await hmppsManageUsersApi.currentUserCaseloads(res.locals)
+      if (
+        res.locals.authSource !== 'auth' &&
+        (!caseloadDetails ||
+          !Array.isArray(caseloadDetails.caseloads) ||
+          (caseloadDetails.activeCaseload != null &&
+            (typeof caseloadDetails.activeCaseload.id !== 'string' || !caseloadDetails.activeCaseload.id.trim())))
+      ) {
+        throw new Error('Invalid current user caseload response')
       }
-      if (!previousUserDetails || previousUserDetails.activeCaseLoadId !== userDetails.activeCaseLoadId) {
+      const activeCaseLoadId = caseloadDetails?.activeCaseload?.id
+
+      if (previousUserDetails?.activeCaseLoadId && !activeCaseLoadId) {
+        logger.warn('No active caseload available from Manage Users; retaining the existing session caseload')
+        if (!req.session.allCaseloads?.some(caseload => caseload.caseLoadId === previousUserDetails.activeCaseLoadId)) {
+          throw new Error('Existing active caseload is not in the session caseload list')
+        }
+      } else {
+        userDetails.activeCaseLoadId = activeCaseLoadId
+      }
+      const effectiveUserDetails =
+        previousUserDetails?.activeCaseLoadId && !activeCaseLoadId ? previousUserDetails : userDetails
+      if (!previousUserDetails || previousUserDetails.activeCaseLoadId !== effectiveUserDetails.activeCaseLoadId) {
         const allCaseloads = await prisonApi.userCaseLoads(res.locals)
         if (
           previousUserDetails &&
-          userDetails.activeCaseLoadId &&
-          !allCaseloads.some(caseload => caseload.caseLoadId === userDetails.activeCaseLoadId)
+          effectiveUserDetails.activeCaseLoadId &&
+          !allCaseloads.some(caseload => caseload.caseLoadId === effectiveUserDetails.activeCaseLoadId)
         ) {
           throw new Error('Current active caseload is not in the user caseload list')
         }
@@ -72,7 +92,7 @@ export default ({ prisonApi, hmppsManageUsersApi, getClientCredentialsTokens }) 
         req.session.allCaseloads = allCaseloads
         if (previousUserDetails) req.session.data = null
       }
-      req.session.userDetails = userDetails
+      req.session.userDetails = effectiveUserDetails
 
       // userId and userUuid are picked up by the hmpps-azure-telemetry user metadata middleware
       const { userRoles, userId, userUuid } = getTokenClaims(res)

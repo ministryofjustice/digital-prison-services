@@ -48,17 +48,29 @@ const stubUserMe = (username = 'ITAG_USER', staffId = 12345, name = 'James Stuar
 }
 
 const stubUserMeNoDefaults = (username, staffId, name, caseload) =>
-    getFor({
-        urlPath: '/users/users/me',
-        body: {
-            firstName: 'JAMES',
-            lastName: 'STUART',
-            name,
-            username,
-            activeCaseLoadId: caseload,
-            staffId,
-        },
-    })
+    Promise.all([
+        getFor({
+            urlPath: '/users/users/me',
+            body: {
+                firstName: 'JAMES',
+                lastName: 'STUART',
+                name,
+                username,
+                activeCaseLoadId: caseload,
+                staffId,
+            },
+        }),
+        getFor({
+            urlPath: '/users/users/me/caseloads',
+            body: {
+                username,
+                active: true,
+                accountType: 'GENERAL',
+                activeCaseload: caseload ? { id: caseload, name: caseload, function: 'GENERAL' } : null,
+                caseloads: [],
+            },
+        }),
+    ])
 
 const stubEmail = (username) =>
     stubFor({

@@ -24,6 +24,14 @@ describe('hmppsManageUsersApi tests', () => {
       })
     })
 
+    it('retrieves the current user caseloads with the user context', async () => {
+      const caseloads = { activeCaseload: { id: 'MDI', name: 'Moorland', function: 'GENERAL' }, caseloads: [] }
+      client.get = jest.fn().mockResolvedValue({ body: caseloads })
+
+      await expect(hmppsManageUsersApi.currentUserCaseloads(context)).resolves.toEqual(caseloads)
+      expect(client.get).toHaveBeenCalledWith(context, '/users/me/caseloads')
+    })
+
     it('should return user details from endpoint', async () => {
       const result = await hmppsManageUsersApi.currentUser(context)
       expect(result).toEqual(userDetails)
