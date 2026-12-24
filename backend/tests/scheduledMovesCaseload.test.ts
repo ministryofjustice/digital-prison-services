@@ -31,7 +31,10 @@ describe('Scheduled movements after an external caseload switch', () => {
       currentUser: jest.fn().mockImplementation(() => ({
         username: 'TEST_USER',
         name: 'Test User',
-        activeCaseLoadId,
+      })),
+      currentUserCaseloads: jest.fn().mockImplementation(() => ({
+        activeCaseload: { id: activeCaseLoadId, name: activeCaseLoadId, function: 'GENERAL' },
+        caseloads: [],
       })),
     }
     const systemOauthClient = { getClientCredentialsTokens: jest.fn().mockResolvedValue({}) }

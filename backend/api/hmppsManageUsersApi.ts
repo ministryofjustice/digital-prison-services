@@ -1,9 +1,15 @@
 import contextProperties from '../contextProperties'
 
+export type UserCaseloadDetail = {
+  activeCaseload?: { id: string; name: string; function: string } | null
+  caseloads: { id: string; name: string; function: string }[]
+}
+
 export const hmppsManageUsersApiFactory = (client) => {
   const get = (context, path) => client.get(context, path).then((response) => response.body)
 
   const currentUser = (context) => get(context, '/users/me')
+  const currentUserCaseloads = (context): Promise<UserCaseloadDetail> => get(context, '/users/me/caseloads')
   const userEmail = (context, username) => get(context, `/users/${username}/email`)
   const userDetails = (context, username) => getWithHandle404(context, `/users/${username}`)
 
@@ -23,6 +29,7 @@ export const hmppsManageUsersApiFactory = (client) => {
 
   return {
     currentUser,
+    currentUserCaseloads,
     userEmail,
     userDetails,
   }
